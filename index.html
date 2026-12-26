@@ -243,6 +243,38 @@
       transform: scale(0.92);
     }
 
+    #special-bag-btn {
+      position: absolute;
+      top: 66px;
+      left: 12px;
+      z-index: 15;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 12px;
+      background: var(--panel-bg);
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.2s ease, filter 0.2s ease, border-color 0.2s ease;
+    }
+    #special-bag-btn.visible {
+      display: flex;
+    }
+    #special-bag-btn:active {
+      transform: scale(0.92);
+    }
+    #special-bag-btn.depleted {
+      filter: grayscale(100%) brightness(0.6);
+      opacity: 0.55;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
     #arch-toggle-btn {
       position: absolute;
       bottom: 132px;
@@ -656,6 +688,151 @@
     }
 
     .final-score-box .num { font-size: 32px; font-weight: 900; }
+
+    .vol-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #3b82f6 100%);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .vol-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #1f2937;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+
+    /* Mega Man X Stage Select Overlay */
+    #select-overlay .modal-card {
+      max-width: 440px;
+      background: linear-gradient(180deg, #0b132b 0%, #060a18 100%);
+      border: 3px solid #38bdf8;
+      box-shadow: 0 0 32px rgba(56, 189, 248, 0.35), inset 0 0 18px rgba(14, 165, 233, 0.18);
+      border-radius: 18px;
+      padding: 18px 16px;
+    }
+    .mmx-header {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fde047;
+      text-shadow: 0 0 10px rgba(250, 204, 21, 0.55), 0 2px 0 #78350f;
+      margin-bottom: 4px;
+    }
+    .mmx-sub {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin-bottom: 14px;
+    }
+    .mmx-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mmx-cell {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 10px;
+      border: 2px solid #38bdf8;
+      background: linear-gradient(160deg, #172554 0%, #0f172a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 4px;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: inset 0 0 10px rgba(56, 189, 248, 0.25);
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .mmx-cell:not(.disabled):not(.defeated):not(.coming-soon):hover,
+    .mmx-cell:not(.disabled):not(.defeated):not(.coming-soon):active {
+      transform: scale(1.04);
+      border-color: #fde047;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.6), inset 0 0 12px rgba(250, 204, 21, 0.25);
+    }
+    .mmx-cell.center-slot {
+      border-color: #f59e0b;
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      cursor: default;
+    }
+    .mmx-cell.coming-soon {
+      border-color: #334155;
+      background: repeating-linear-gradient(45deg, #0f172a, #0f172a 8px, #111827 8px, #111827 16px);
+      cursor: default;
+      opacity: 0.72;
+    }
+    .mmx-cell.defeated {
+      border-color: #475569;
+      background: #1e293b;
+      filter: grayscale(100%) brightness(0.62);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .mmx-cell.defeated::after {
+      content: "DEFEATED";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-16deg);
+      background: rgba(15, 23, 42, 0.88);
+      border: 2px solid #ef4444;
+      color: #fca5a5;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .mmx-portrait {
+      width: 68%;
+      height: 68%;
+      display: block;
+    }
+    .mmx-name {
+      margin-top: 3px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f8fafc;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      line-height: 1.05;
+    }
+    .mmx-soon-text {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #64748b;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .vol-range::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #1f2937;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -678,10 +855,9 @@
 
         <div class="hud-center">
           <div class="round-pill" id="round-pill">RND 1 • TO 11</div>
-          <div class="conn-pill offline" id="conn-pill"><span class="conn-dot"></span><span id="conn-label">Offline</span></div>
           <div class="hud-actions">
-            <button id="mute-btn" class="icon-btn" type="button" title="Toggle Sound">🔊</button>
             <button id="flip-btn" class="icon-btn" type="button" title="Manual Flip">↻</button>
+            <button id="settings-btn" class="icon-btn" type="button" title="Settings / Pause">⚙</button>
           </div>
         </div>
 
@@ -702,6 +878,7 @@
 
       <canvas id="gameCanvas"></canvas>
 
+      <button id="special-bag-btn" type="button" aria-label="Switch bag"></button>
       <button id="arch-toggle-btn" type="button" title="Tap to switch throw arch">Low Arch</button>
       <div id="hint-banner">Drag bag left/right to aim. Swipe past the line to throw!</div>
       <div id="toast"></div>
@@ -799,6 +976,46 @@
       </div>
     </div>
 
+    <!-- Mega Man X 3x3 Stage Select Overlay -->
+    <div id="select-overlay" class="modal-overlay">
+      <div class="modal-card">
+        <div class="mmx-header">Stage Select</div>
+        <div class="mmx-sub" id="select-progress-label">Choose Your Opponent • 0/4 Cleared</div>
+        <div class="mmx-grid" id="mmx-grid"></div>
+        <button id="select-back-btn" class="btn-secondary" type="button" style="width:100%;">Back to Menu</button>
+      </div>
+    </div>
+
+    <!-- Settings / Pause Overlay -->
+    <div id="pause-overlay" class="modal-overlay">
+      <div class="modal-card">
+        <h1>Paused</h1>
+        <div class="subtitle" id="now-playing-label">Track: —</div>
+
+        <div class="slide-control">
+          <div class="slide-header">
+            <span>Music Volume</span>
+            <span id="music-vol-label" class="slide-badge">60%</span>
+          </div>
+          <input id="music-vol-slider" class="vol-range" type="range" min="0" max="100" value="60" />
+        </div>
+
+        <div class="slide-control">
+          <div class="slide-header">
+            <span>SFX Volume</span>
+            <span id="sfx-vol-label" class="slide-badge">80%</span>
+          </div>
+          <input id="sfx-vol-slider" class="vol-range" type="range" min="0" max="100" value="80" />
+        </div>
+
+        <button id="resume-btn" class="btn-primary" type="button" style="margin-bottom:10px;">Resume</button>
+        <div class="btn-row">
+          <button id="retry-btn" class="btn-secondary btn-blue" type="button">Retry</button>
+          <button id="quit-btn" class="btn-secondary btn-red" type="button">Quit Game</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Game Over Overlay -->
     <div id="gameover-overlay" class="modal-overlay">
       <div class="modal-card">
@@ -865,12 +1082,16 @@
       { id: 'rocky', name: 'Rocky', badge: 'Stone Wall', color: '#6b7280', light: '#d1d5db', dark: '#374151', desc: 'High arch stones • Zero slide • Immovable' },
       { id: 'bouncer', name: 'Bouncer', badge: 'Rubber Ball', color: '#ef4444', light: '#fca5a5', dark: '#991b1b', desc: 'Red rubber balls • Small bounce • Repels bags' },
       { id: 'iceman', name: 'Ice Man', badge: 'Frost Slide', color: '#06b6d4', light: '#a5f3fc', dark: '#155e75', desc: 'Ice cube bags • +50% slide • +25% push' },
-      { id: 'blob', name: 'The Blob', badge: 'Ooze Boss', color: '#22c55e', light: '#86efac', dark: '#166534', desc: '10% bigger ooze • Zero slide • Sticky trap' }
+      { id: 'blob', name: 'The Blob', badge: 'Ooze Boss', color: '#22c55e', light: '#86efac', dark: '#166534', desc: '10% bigger ooze • Zero slide • Sticky trap' },
+      { id: 'magic', name: 'Magic', badge: 'Illusionist', color: '#a855f7', light: '#e9d5ff', dark: '#581c87', desc: 'Fading invisible bags • High spin curves' }
     ];
 
     const state = {
       mode: 'local',            // 'local' | 'online' | '1p'
       aiIndex: 0,               // 0: Rocky, 1: Bouncer, 2: Ice Man, 3: The Blob
+      defeatedAIs: {},          // { rocky: true, ... }
+      selectedBagType: 'regular', // 'regular' | 'rocky' | 'bouncer' | 'iceman' | 'blob'
+      specialBagsLeft: 3,       // 3 special bags per 1P game
       aiDifficulty: 'medium',   // 'easy' | 'medium' | 'hard'
       aiThrowTimer: null,
       phase: 'menu',            // 'menu' | 'aiming' | 'flying' | 'settling' | 'handoff' | 'gameover'
@@ -884,6 +1105,10 @@
       flickPower: 0.60,
       throwArch: 'low',         // 'low' | 'regular' | 'high'
       muted: false,
+      musicVolume: 0.60,
+      sfxVolume: 0.80,
+      paused: false,
+      prevPhase: 'aiming',
       isFlipped: false,
       bagsOnField: [],
       activeBag: null,
@@ -929,19 +1154,33 @@
     const bagsP2El = document.getElementById('bags-p2');
     const roundPillEl = document.getElementById('round-pill');
     const archToggleBtn = document.getElementById('arch-toggle-btn');
+    const specialBagBtn = document.getElementById('special-bag-btn');
     const hintBannerEl = document.getElementById('hint-banner');
     const toastEl = document.getElementById('toast');
     const startOverlayEl = document.getElementById('start-overlay');
     const lobbyOverlayEl = document.getElementById('lobby-overlay');
     const gameoverOverlayEl = document.getElementById('gameover-overlay');
     const start1pBtn = document.getElementById('start-1p-btn');
+    const selectOverlayEl = document.getElementById('select-overlay');
+    const mmxGridEl = document.getElementById('mmx-grid');
+    const selectProgressLabelEl = document.getElementById('select-progress-label');
+    const selectBackBtn = document.getElementById('select-back-btn');
     const startBtn = document.getElementById('start-btn');
     const openHostBtn = document.getElementById('open-host-btn');
     const openJoinBtn = document.getElementById('open-join-btn');
     const rematchBtn = document.getElementById('rematch-btn');
     const menuBtn = document.getElementById('menu-btn');
-    const muteBtn = document.getElementById('mute-btn');
+    const settingsBtn = document.getElementById('settings-btn');
     const flipBtn = document.getElementById('flip-btn');
+    const pauseOverlayEl = document.getElementById('pause-overlay');
+    const nowPlayingLabelEl = document.getElementById('now-playing-label');
+    const musicVolSlider = document.getElementById('music-vol-slider');
+    const musicVolLabelEl = document.getElementById('music-vol-label');
+    const sfxVolSlider = document.getElementById('sfx-vol-slider');
+    const sfxVolLabelEl = document.getElementById('sfx-vol-label');
+    const resumeBtn = document.getElementById('resume-btn');
+    const retryBtn = document.getElementById('retry-btn');
+    const quitBtn = document.getElementById('quit-btn');
     const slideLabelEl = document.getElementById('slide-label');
     const boardSpeedBtns = Array.from(document.querySelectorAll('.board-speed-btn'));
     const diffLabelEl = document.getElementById('diff-label');
@@ -963,24 +1202,231 @@
     const lobbyConnectBtn = document.getElementById('lobby-connect-btn');
     const lobbyStartBtn = document.getElementById('lobby-start-btn');
     const lobbyBackBtn = document.getElementById('lobby-back-btn');
-    const connPillEl = document.getElementById('conn-pill');
-    const connLabelEl = document.getElementById('conn-label');
+
 
     /*************************************************************************
      * WEB AUDIO API SOUND EFFECTS
      *************************************************************************/
+    let musicGainNode = null;
+    let sfxGainNode = null;
+    let musicTimer = null;
+    let musicStep = 0;
+    let currentTrackId = null;
+    let shuffleMode = false;
+    let shuffleBag = [];
+    let shuffleLoopsPlayed = 0;
+
+    function midiToFreq(m) {
+      return 440 * Math.pow(2, (m - 69) / 12);
+    }
+
+    // 16-bit Mega Man X-inspired soundtrack (each track: 32 16th-note steps = 2 bars looping)
+    const MUSIC_TRACKS = {
+      menu: {
+        name: 'Title Theme (X-Drive)',
+        bpm: 138,
+        leadWave: 'sawtooth',
+        bassWave: 'square',
+        lead: [64,0,67,69, 71,0,69,67, 64,0,71,0, 74,0,72,71, 69,0,67,64, 62,0,64,67, 69,0,71,69, 67,0,64,0],
+        bass: [40,40,0,40, 40,40,43,40, 45,45,0,45, 45,45,48,45, 43,43,0,43, 43,43,47,43, 47,47,45,43, 40,0,43,47],
+        arp:  [52,55,59,64, 52,55,59,64, 57,60,64,69, 57,60,64,69, 55,59,62,67, 55,59,62,67, 59,62,66,71, 52,55,59,64],
+        drum: [1,0,3,0, 2,0,3,1, 1,0,3,0, 2,0,3,3, 1,0,3,0, 2,0,3,1, 1,1,3,0, 2,2,3,2]
+      },
+      standard: {
+        name: 'Board Arena',
+        bpm: 148,
+        leadWave: 'square',
+        bassWave: 'sawtooth',
+        lead: [69,0,72,74, 76,0,74,72, 69,72,74,76, 79,0,76,74, 72,0,71,69, 67,0,69,71, 72,0,74,72, 71,0,69,0],
+        bass: [45,45,45,0, 45,45,48,45, 41,41,41,0, 41,41,45,41, 43,43,43,0, 43,43,47,43, 40,40,43,45, 47,0,45,43],
+        arp:  [57,60,64,69, 57,60,64,69, 53,57,60,65, 53,57,60,65, 55,59,62,67, 55,59,62,67, 52,55,59,64, 57,60,64,69],
+        drum: [1,0,3,1, 2,0,3,0, 1,0,3,1, 2,0,3,2, 1,0,3,1, 2,0,3,0, 1,1,3,0, 2,0,3,2]
+      },
+      rocky: {
+        name: 'Rocky — Stone Quarry',
+        bpm: 132,
+        leadWave: 'sawtooth',
+        bassWave: 'square',
+        lead: [50,0,50,53, 55,0,53,50, 57,0,55,53, 50,0,48,45, 50,0,50,53, 55,0,58,57, 55,53,50,48, 45,0,48,50],
+        bass: [38,38,38,0, 38,38,41,38, 43,43,43,0, 43,43,41,38, 38,38,38,0, 38,38,41,38, 45,45,43,41, 38,0,36,38],
+        arp:  [50,53,57,50, 50,53,57,50, 55,58,62,55, 55,58,62,55, 50,53,57,50, 53,57,60,53, 57,60,64,57, 50,53,57,50],
+        drum: [1,0,1,0, 2,0,3,0, 1,0,1,0, 2,0,2,3, 1,0,1,0, 2,0,3,0, 1,1,2,0, 1,2,2,2]
+      },
+      bouncer: {
+        name: 'Bouncer — Turbo Bounce',
+        bpm: 160,
+        leadWave: 'square',
+        bassWave: 'triangle',
+        lead: [72,76,79,0, 76,79,84,0, 81,79,76,72, 74,0,76,79, 72,76,79,0, 84,81,79,76, 74,72,69,72, 74,0,72,0],
+        bass: [48,0,48,52, 55,0,52,48, 45,0,45,48, 52,0,48,45, 41,0,41,45, 48,0,45,41, 43,0,47,50, 55,50,47,43],
+        arp:  [60,64,67,72, 60,64,67,72, 57,60,64,69, 57,60,64,69, 53,57,60,65, 53,57,60,65, 55,59,62,67, 55,59,62,67],
+        drum: [1,3,3,1, 2,3,3,1, 1,3,3,1, 2,3,2,3, 1,3,3,1, 2,3,3,1, 1,1,2,3, 2,3,2,2]
+      },
+      iceman: {
+        name: 'Ice Man — Glacier Slide',
+        bpm: 142,
+        leadWave: 'triangle',
+        bassWave: 'square',
+        lead: [76,0,79,81, 83,0,81,79, 76,0,74,71, 72,0,74,76, 79,0,76,74, 71,0,72,74, 76,74,72,71, 69,0,71,0],
+        bass: [40,0,47,0, 40,43,47,43, 45,0,52,0, 45,48,52,48, 43,0,50,0, 43,47,50,47, 47,0,45,43, 40,0,47,43],
+        arp:  [64,67,71,76, 79,76,71,67, 69,72,76,81, 84,81,76,72, 67,71,74,79, 83,79,74,71, 66,71,75,78, 64,67,71,76],
+        drum: [1,0,3,3, 2,0,3,0, 1,0,3,3, 2,0,3,1, 1,0,3,3, 2,0,3,0, 1,0,3,2, 2,3,1,3]
+      },
+      blob: {
+        name: 'The Blob — Acid Lab',
+        bpm: 146,
+        leadWave: 'sawtooth',
+        bassWave: 'sawtooth',
+        lead: [61,0,64,61, 67,0,64,61, 60,0,63,60, 66,0,63,60, 61,64,67,70, 69,0,67,64, 63,0,61,60, 58,0,61,0],
+        bass: [37,37,40,37, 43,37,40,37, 36,36,39,36, 42,36,39,36, 37,37,40,37, 44,43,40,37, 39,39,37,36, 34,34,36,37],
+        arp:  [49,52,55,58, 49,52,55,58, 48,51,54,57, 48,51,54,57, 49,52,55,58, 52,55,58,61, 51,54,57,60, 49,52,55,58],
+        drum: [1,0,1,3, 2,0,3,1, 1,0,1,3, 2,3,2,0, 1,0,1,3, 2,0,3,1, 1,1,2,3, 2,2,1,2]
+      },
+      magic: {
+        name: 'Magic — Mystic Illusion',
+        bpm: 140,
+        leadWave: 'triangle',
+        bassWave: 'sawtooth',
+        lead: [66,0,69,73, 74,0,73,69, 66,0,71,73, 76,0,74,73, 71,0,69,66, 65,0,69,71, 73,0,76,74, 73,0,69,0],
+        bass: [42,0,42,45, 49,0,45,42, 47,0,47,50, 54,0,50,47, 45,0,45,49, 52,0,49,45, 41,0,44,49, 53,49,44,41],
+        arp:  [54,57,61,66, 54,57,61,66, 59,62,66,71, 59,62,66,71, 57,61,64,69, 57,61,64,69, 53,56,61,65, 54,57,61,66],
+        drum: [1,0,3,3, 2,0,3,0, 1,0,3,1, 2,3,3,0, 1,0,3,3, 2,0,3,0, 1,1,2,3, 2,0,3,2]
+      }
+    };
+
+    const MULTIPLAYER_TRACK_POOL = ['standard', 'rocky', 'bouncer', 'iceman', 'blob', 'magic'];
+
     function ensureAudio() {
       try {
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) audioCtx = new AC();
+          if (AC) {
+            audioCtx = new AC();
+            musicGainNode = audioCtx.createGain();
+            musicGainNode.gain.value = state.musicVolume * 0.24;
+            musicGainNode.connect(audioCtx.destination);
+            sfxGainNode = audioCtx.createGain();
+            sfxGainNode.gain.value = state.sfxVolume;
+            sfxGainNode.connect(audioCtx.destination);
+          }
         }
         if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       } catch (_) {}
     }
 
+    function updateVolumeNodes() {
+      if (musicGainNode) musicGainNode.gain.value = state.muted ? 0 : state.musicVolume * 0.24;
+      if (sfxGainNode) sfxGainNode.gain.value = state.muted ? 0 : state.sfxVolume;
+      musicVolLabelEl.textContent = `${Math.round(state.musicVolume * 100)}%`;
+      sfxVolLabelEl.textContent = `${Math.round(state.sfxVolume * 100)}%`;
+    }
+
+    function nextShuffledTrack() {
+      if (shuffleBag.length === 0) {
+        shuffleBag = MULTIPLAYER_TRACK_POOL.slice();
+        for (let i = shuffleBag.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [shuffleBag[i], shuffleBag[j]] = [shuffleBag[j], shuffleBag[i]];
+        }
+      }
+      return shuffleBag.pop();
+    }
+
+    function playChipNote(midi, wave, dur, vol, dest) {
+      if (!audioCtx || !midi || !dest) return;
+      const now = audioCtx.currentTime;
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = wave;
+      o.frequency.setValueAtTime(midiToFreq(midi), now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g).connect(dest);
+      o.start(now);
+      o.stop(now + dur + 0.015);
+    }
+
+    function playChipDrum(type, dest) {
+      if (!audioCtx || !type || !dest) return;
+      const now = audioCtx.currentTime;
+      if (type === 1) {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(145, now);
+        o.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+        g.gain.setValueAtTime(0.45, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+        o.connect(g).connect(dest);
+        o.start(now); o.stop(now + 0.11);
+      } else {
+        const len = type === 2 ? 0.09 : 0.035;
+        const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * len), audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+        const src = audioCtx.createBufferSource(); src.buffer = buf;
+        const f = audioCtx.createBiquadFilter(); f.type = type === 2 ? 'bandpass' : 'highpass';
+        f.frequency.setValueAtTime(type === 2 ? 1200 : 5500, now);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(type === 2 ? 0.22 : 0.09, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + len);
+        src.connect(f).connect(g).connect(dest);
+        src.start(now);
+      }
+    }
+
+    function stepMusic() {
+      if (state.paused || state.muted || !audioCtx || !musicGainNode || !currentTrackId) return;
+      const track = MUSIC_TRACKS[currentTrackId];
+      if (!track) return;
+      const stepDur = (60 / track.bpm) / 4;
+      const i = musicStep % 32;
+      if (track.lead[i]) playChipNote(track.lead[i], track.leadWave, stepDur * 1.6, 0.22, musicGainNode);
+      if (track.bass[i]) playChipNote(track.bass[i], track.bassWave, stepDur * 0.9, 0.24, musicGainNode);
+      if (track.arp[i])  playChipNote(track.arp[i], 'triangle', stepDur * 0.75, 0.11, musicGainNode);
+      if (track.drum[i]) playChipDrum(track.drum[i], musicGainNode);
+      musicStep += 1;
+      if (shuffleMode && musicStep % 32 === 0) {
+        shuffleLoopsPlayed += 1;
+        if (shuffleLoopsPlayed >= 2) {
+          shuffleLoopsPlayed = 0;
+          currentTrackId = nextShuffledTrack();
+          if (nowPlayingLabelEl) nowPlayingLabelEl.textContent = `Track: ${MUSIC_TRACKS[currentTrackId].name}`;
+          restartMusicTimer();
+        }
+      }
+    }
+
+    function restartMusicTimer() {
+      stopMusic();
+      const track = MUSIC_TRACKS[currentTrackId];
+      if (!track) return;
+      const stepMs = ((60 / track.bpm) / 4) * 1000;
+      musicTimer = setInterval(stepMusic, stepMs);
+    }
+
+    function startMusicTrack(trackId, useShuffle = false) {
+      ensureAudio();
+      stopMusic();
+      shuffleMode = useShuffle;
+      shuffleLoopsPlayed = 0;
+      const nextId = useShuffle ? nextShuffledTrack() : trackId;
+      currentTrackId = MUSIC_TRACKS[nextId] ? nextId : 'standard';
+      musicStep = 0;
+      if (nowPlayingLabelEl && MUSIC_TRACKS[currentTrackId]) {
+        nowPlayingLabelEl.textContent = `Track: ${MUSIC_TRACKS[currentTrackId].name}`;
+      }
+      updateVolumeNodes();
+      restartMusicTimer();
+    }
+
+    function stopMusic() {
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    }
+
     function playWhoosh() {
-      if (state.muted || !audioCtx) return;
+      if (state.muted || !audioCtx || !sfxGainNode) return;
       try {
         const now = audioCtx.currentTime;
         const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.16), audioCtx.sampleRate);
@@ -989,34 +1435,34 @@
         const n = audioCtx.createBufferSource(); n.buffer = buf;
         const f = audioCtx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(320, now); f.frequency.exponentialRampToValueAtTime(1100, now + 0.14);
         const g = audioCtx.createGain(); g.gain.setValueAtTime(0.01, now); g.gain.linearRampToValueAtTime(0.22, now + 0.04); g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-        n.connect(f).connect(g).connect(audioCtx.destination); n.start(now);
+        n.connect(f).connect(g).connect(sfxGainNode); n.start(now);
       } catch (_) {}
     }
 
     function playWoodThud(intensity = 0.7) {
-      if (state.muted || !audioCtx) return;
+      if (state.muted || !audioCtx || !sfxGainNode) return;
       try {
         const now = audioCtx.currentTime;
         const o = audioCtx.createOscillator(); o.type = 'triangle';
         o.frequency.setValueAtTime(160, now); o.frequency.exponentialRampToValueAtTime(52, now + 0.11);
         const g = audioCtx.createGain(); g.gain.setValueAtTime(Math.min(0.42, 0.28 * intensity), now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
-        o.connect(g).connect(audioCtx.destination); o.start(now); o.stop(now + 0.13);
+        o.connect(g).connect(sfxGainNode); o.start(now); o.stop(now + 0.13);
       } catch (_) {}
     }
 
     function playBagBump() {
-      if (state.muted || !audioCtx) return;
+      if (state.muted || !audioCtx || !sfxGainNode) return;
       try {
         const now = audioCtx.currentTime;
         const o = audioCtx.createOscillator(); o.type = 'sine';
         o.frequency.setValueAtTime(210, now); o.frequency.exponentialRampToValueAtTime(85, now + 0.07);
         const g = audioCtx.createGain(); g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-        o.connect(g).connect(audioCtx.destination); o.start(now); o.stop(now + 0.09);
+        o.connect(g).connect(sfxGainNode); o.start(now); o.stop(now + 0.09);
       } catch (_) {}
     }
 
     function playHoleScore() {
-      if (state.muted || !audioCtx) return;
+      if (state.muted || !audioCtx || !sfxGainNode) return;
       try {
         const now = audioCtx.currentTime;
         [523.25, 659.25, 783.99].forEach((freq, idx) => {
@@ -1025,21 +1471,21 @@
           const g = audioCtx.createGain(); g.gain.setValueAtTime(0.001, now + 0.05 + idx * 0.055);
           g.gain.linearRampToValueAtTime(0.14, now + 0.08 + idx * 0.055);
           g.gain.exponentialRampToValueAtTime(0.001, now + 0.48 + idx * 0.055);
-          o.connect(g).connect(audioCtx.destination);
+          o.connect(g).connect(sfxGainNode);
           o.start(now + 0.05 + idx * 0.055); o.stop(now + 0.5 + idx * 0.055);
         });
       } catch (_) {}
     }
 
     function playVictoryFanfare() {
-      if (state.muted || !audioCtx) return;
+      if (state.muted || !audioCtx || !sfxGainNode) return;
       try {
         const now = audioCtx.currentTime;
         [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
           const o = audioCtx.createOscillator(); o.type = 'triangle';
           o.frequency.setValueAtTime(freq, now + i * 0.11);
           const g = audioCtx.createGain(); g.gain.setValueAtTime(0.18, now + i * 0.11); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.55);
-          o.connect(g).connect(audioCtx.destination);
+          o.connect(g).connect(sfxGainNode);
           o.start(now + i * 0.11); o.stop(now + i * 0.11 + 0.58);
         });
       } catch (_) {}
@@ -1054,9 +1500,6 @@
 
     function setOnlineStatus(status, text) {
       state.online.status = status;
-      connPillEl.classList.remove('connected', 'connecting', 'offline');
-      connPillEl.classList.add(status);
-      connLabelEl.textContent = text;
     }
 
     async function fbRequest(path, method = 'GET', body = null) {
@@ -1273,6 +1716,7 @@
       spawnActiveBag();
       updateHUD();
       const isMyTurn = state.online.activePlayerId === state.online.playerId;
+      startMusicTrack('standard', true);
       hintBannerEl.textContent = isMyTurn ? 'Your turn! Swipe up to flick.' : 'Waiting for active player...';
     }
 
@@ -1341,8 +1785,13 @@
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const boardH = Math.min(h * 0.44, w * 0.92);
-      const boardW = boardH * 0.56;
+      let boardH = Math.min(h * 0.44, w * 0.92);
+      let boardW = boardH * 0.56;
+      if (state.mode === '1p') {
+        const aiId = AI_OPPONENTS[state.aiIndex]?.id;
+        if (aiId === 'rocky') boardH *= 0.84;      // Rocky: shorter board
+        else if (aiId === 'iceman') boardW *= 0.80; // Ice Man: slightly skinnier board
+      }
       const boardX = (w - boardW) / 2;
       const boardY = Math.max(76, h * 0.12);
       const holeR = boardW * 0.135;
@@ -1373,6 +1822,7 @@
 
       Array.from(bagsP1El.children).forEach((dot, idx) => dot.classList.toggle('available', idx < state.bagsLeft[1]));
       Array.from(bagsP2El.children).forEach((dot, idx) => dot.classList.toggle('available', idx < state.bagsLeft[2]));
+      updateSpecialBagButton();
     }
 
     function showToast(text, bgColor = '#111827', duration = 1000) {
@@ -1392,27 +1842,78 @@
       updateHUD();
     }
 
+    function getUnlockedBagTypes() {
+      const types = ['regular'];
+      AI_OPPONENTS.forEach(ai => {
+        if (state.defeatedAIs[ai.id]) types.push(ai.id);
+      });
+      return types;
+    }
+
+    function getBagIconSVG(type) {
+      if (type === 'rocky') {
+        return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="24" height="24" rx="7" fill="#6b7280" stroke="#1f2937" stroke-width="2.5"/><circle cx="11" cy="11" r="2" fill="rgba(255,255,255,0.35)"/><circle cx="21" cy="20" r="2.5" fill="rgba(17,24,39,0.4)"/></svg>`;
+      }
+      if (type === 'bouncer') {
+        return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><circle cx="16" cy="16" r="12" fill="#ef4444" stroke="#7f1d1d" stroke-width="2.5"/><ellipse cx="11.5" cy="10.5" rx="3.5" ry="2" fill="rgba(255,255,255,0.55)" transform="rotate(-28 11.5 10.5)"/></svg>`;
+      }
+      if (type === 'iceman') {
+        return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="24" height="24" rx="4" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2.5"/><polygon points="7,7 18,7 7,18" fill="rgba(255,255,255,0.5)"/></svg>`;
+      }
+      if (type === 'blob') {
+        return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="24" height="24" rx="11" fill="#22c55e" stroke="#052e16" stroke-width="2.5"/><circle cx="11.5" cy="11.5" r="2.8" fill="rgba(220,252,231,0.65)"/><circle cx="20.5" cy="19.5" r="1.8" fill="rgba(220,252,231,0.65)"/></svg>`;
+      }
+      if (type === 'magic') {
+        return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="24" height="24" rx="5" fill="#7e22ce" stroke="#e5e7eb" stroke-width="2.5"/><path d="M16 8 L17.8 13.8 L23.5 16 L17.8 18.2 L16 24 L14.2 18.2 L8.5 16 L14.2 13.8 Z" fill="#f8fafc"/></svg>`;
+      }
+      return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="24" height="24" rx="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/><rect x="8" y="8" width="16" height="16" rx="2.5" fill="none" stroke="#dbeafe" stroke-width="1.6" stroke-dasharray="3,2"/></svg>`;
+    }
+
+    function updateSpecialBagButton() {
+      if (!specialBagBtn) return;
+      const show = state.mode === '1p' && state.phase !== 'menu' && state.phase !== 'gameover';
+      specialBagBtn.classList.toggle('visible', show);
+      if (!show) return;
+      const unlocked = getUnlockedBagTypes();
+      const depleted = state.specialBagsLeft <= 0 && unlocked.length > 1;
+      if (state.specialBagsLeft <= 0 && state.selectedBagType !== 'regular') {
+        state.selectedBagType = 'regular';
+      }
+      if (!unlocked.includes(state.selectedBagType)) {
+        state.selectedBagType = 'regular';
+      }
+      specialBagBtn.innerHTML = getBagIconSVG(state.selectedBagType);
+      specialBagBtn.classList.toggle('depleted', state.specialBagsLeft <= 0);
+      const borderMap = { regular: '#93c5fd', rocky: '#d1d5db', bouncer: '#fca5a5', iceman: '#a5f3fc', blob: '#86efac', magic: '#e9d5ff' };
+      specialBagBtn.style.borderColor = state.specialBagsLeft <= 0 ? '#64748b' : (borderMap[state.selectedBagType] || '#93c5fd');
+    }
+
     function getCurrentAI() {
       return state.mode === '1p' ? AI_OPPONENTS[state.aiIndex] : null;
     }
 
     function createBag(player) {
       const ai = (player === 2 && state.mode === '1p') ? AI_OPPONENTS[state.aiIndex] : null;
+      const p1Special = (player === 1 && state.mode === '1p' && state.specialBagsLeft > 0 && state.selectedBagType !== 'regular')
+        ? state.selectedBagType
+        : null;
+      const effectiveAiType = ai ? ai.id : p1Special;
       const baseSize = state.layout.bagSize;
       return {
         player,
-        aiType: ai ? ai.id : null,
+        aiType: effectiveAiType,
         x: state.layout.spawnX,
         y: state.layout.spawnY,
         z: 0, vx: 0, vy: 0, vz: 0,
         angle: (Math.random() - 0.5) * 0.2,
         vAngle: 0,
         spin: 0, // -1 (CCW, left hook) to +1 (CW, right hook)
-        size: (ai && ai.id === 'blob') ? baseSize * 1.10 : baseSize,
+        size: effectiveAiType === 'blob' ? baseSize * 1.10 : baseSize,
         arch: ai && ai.id === 'rocky' ? 'high' : state.throwArch,
         inAir: false, onBoard: false, inHole: false, holeDropProgress: 0, scored: false,
         holeTumbleChecked: false, isTumbling: false, tumbleTimer: 0,
-        isStuck: false, stuckTo: null, bounced: false, lowInitialSlideBoost: false
+        isStuck: false, stuckTo: null, bounced: false, lowInitialSlideBoost: false,
+        magicAlpha: 1.0, magicTargetAlpha: 1.0
       };
     }
 
@@ -1459,6 +1960,13 @@
       bag.vAngle = bag.spin * 10 + nx * 2;
       bag.inAir = true;
 
+      state.bagsOnField.forEach(b => {
+        if (b.aiType === 'magic' && b.player !== bag.player) {
+          b.magicTargetAlpha = 1.0; // AI threw -> player's magic bags reappear
+        } else if (b.aiType === 'magic' && b.player === bag.player && bag.aiType === 'magic') {
+          b.magicTargetAlpha = 0.0; // Magic AI threw next bag -> fade out
+        }
+      });
       state.bagsOnField.push(bag);
       state.bagsLeft[2] -= 1;
       state.activeBag = null;
@@ -1490,7 +1998,7 @@
       } else if (ai.id === 'bouncer') {
         // Bouncer always throws regular or high arch shots, aiming to bounce in the hole or clear the board
         const arch = (thrownCount % 2 === 0) ? 'regular' : 'high';
-        const enemyOnBoard = state.bagsOnField.find(b => b.player === 1 && !b.inHole && !b.inAir && isPointOnBoard(b.x, b.y));
+        const enemyOnBoard = state.bagsOnField.find(b => b.player === 1 && !b.inHole && !b.inAir && isPointOnBoard(b.x, b.y) && !(b.aiType === 'magic' && b.magicAlpha < 0.35));
         if (enemyOnBoard && thrownCount === 1) {
           // Clear the opponent's bag off the board with a pinpoint bounce shot
           launchBagAtTarget(bag, enemyOnBoard.x, enemyOnBoard.y, arch, 0.98, 1.0);
@@ -1532,6 +2040,14 @@
           // Throws 2 & 3: high-arch shots with strong accuracy at the hole
           launchBagAtTarget(bag, holeX, holeY, 'high', 0.96, 1.0);
         }
+      } else if (ai.id === 'magic') {
+        const side = (Math.random() < 0.5 ? -1 : 1);
+        const offset = state.layout.boardW * (0.28 + Math.random() * 0.16);
+        bag.x = Math.max(bag.size * 0.6, Math.min(state.layout.width - bag.size * 0.6, holeX + side * offset));
+        const arch = (thrownCount % 2 === 0) ? 'regular' : 'high';
+        launchBagAtTarget(bag, holeX, holeY, arch, 0.91, 1.0);
+        bag.spin = side * (0.75 + Math.random() * 0.25);
+        bag.vAngle = bag.spin * 18;
       }
     }
 
@@ -1568,9 +2084,11 @@
       ensureAudio();
       stopOnlinePoll();
       clearPendingTimers();
-      resizeCanvas();
       state.mode = '1p';
       state.aiIndex = aiIdx;
+      state.specialBagsLeft = 3;
+      state.selectedBagType = 'regular';
+      resizeCanvas();
       const ai = AI_OPPONENTS[aiIdx];
       state.targetScore = 11;
       state.cancellationScoring = true;
@@ -1591,6 +2109,7 @@
       startOverlayEl.classList.remove('visible');
       gameoverOverlayEl.classList.remove('visible');
       spawnActiveBag();
+      startMusicTrack(ai.id, false);
       showToast(`Stage ${aiIdx + 1}: vs ${ai.name}!`, ai.color, 1300);
     }
 
@@ -1618,6 +2137,7 @@
       startOverlayEl.classList.remove('visible');
       gameoverOverlayEl.classList.remove('visible');
       spawnActiveBag();
+      startMusicTrack('standard', true);
       showToast('Player 1 Starts!', CONFIG.COLORS.p1.main, 900);
     }
 
@@ -1659,26 +2179,33 @@
       if (state.mode === '1p') {
         const ai = AI_OPPONENTS[state.aiIndex];
         if (winner === 1) {
-          if (state.aiIndex < AI_OPPONENTS.length - 1) {
-            const nextAi = AI_OPPONENTS[state.aiIndex + 1];
-            badge.textContent = 'Stage Clear!';
-            badge.style.background = '#10b981';
-            titleEl.textContent = `You Beat ${ai.name}!`;
-            subEl.textContent = `Next up: ${nextAi.name}`;
-            rematchBtn.textContent = `Next: ${nextAi.name}`;
-          } else {
+          state.defeatedAIs[ai.id] = true;
+          const allDefeated = AI_OPPONENTS.every(op => state.defeatedAIs[op.id]);
+          if (allDefeated) {
             badge.textContent = 'Champion!';
             badge.style.background = '#f59e0b';
-            titleEl.textContent = 'You Beat All 4!';
-            subEl.textContent = 'Returning to start screen...';
+            titleEl.textContent = 'You Win!';
+            subEl.textContent = 'All opponents defeated! Returning to menu...';
             rematchBtn.textContent = 'Back to Menu';
             setTimeout(() => {
               if (state.phase === 'gameover' && state.mode === '1p') {
                 gameoverOverlayEl.classList.remove('visible');
                 startOverlayEl.classList.add('visible');
                 state.phase = 'menu';
+                startMusicTrack('menu', false);
               }
             }, 2600);
+          } else {
+            badge.textContent = 'Stage Clear!';
+            badge.style.background = '#10b981';
+            titleEl.textContent = `You Beat ${ai.name}!`;
+            subEl.textContent = 'Returning to Stage Select...';
+            rematchBtn.textContent = 'Stage Select';
+            setTimeout(() => {
+              if (state.phase === 'gameover' && state.mode === '1p') {
+                openSelectScreen();
+              }
+            }, 1800);
           }
         } else {
           badge.textContent = 'Defeat';
@@ -1858,8 +2385,20 @@
       bag.vAngle = bag.spin * 12 + nx * 2;
       bag.inAir = true;
 
+      state.bagsOnField.forEach(b => {
+        if (b.aiType === 'magic' && b.player !== bag.player) {
+          b.magicTargetAlpha = 1.0; // opponent threw -> magic bags reappear
+        } else if (b.aiType === 'magic' && b.player === bag.player && bag.aiType === 'magic') {
+          b.magicTargetAlpha = 0.0; // magic threw next bag -> fade out again
+        }
+      });
       state.bagsOnField.push(bag);
       state.bagsLeft[state.currentPlayer] -= 1;
+      if (state.mode === '1p' && state.currentPlayer === 1 && bag.aiType) {
+        state.specialBagsLeft = Math.max(0, state.specialBagsLeft - 1);
+        if (state.specialBagsLeft <= 0) state.selectedBagType = 'regular';
+        updateSpecialBagButton();
+      }
       state.activeBag = null;
       state.phase = 'flying';
       state.settleTimer = 0;
@@ -1953,18 +2492,160 @@
       if (state.activeBag) state.activeBag.arch = state.throwArch;
     });
 
-    start1pBtn.addEventListener('click', () => start1PGame(0));
+    specialBagBtn.addEventListener('click', () => {
+      if (state.mode !== '1p' || state.specialBagsLeft <= 0) return;
+      const unlocked = getUnlockedBagTypes();
+      if (unlocked.length <= 1) return;
+      const idx = unlocked.indexOf(state.selectedBagType);
+      state.selectedBagType = unlocked[(idx + 1) % unlocked.length];
+      updateSpecialBagButton();
+      if (state.activeBag && state.phase === 'aiming' && state.currentPlayer === 1) {
+        const nextType = state.selectedBagType === 'regular' ? null : state.selectedBagType;
+        state.activeBag.aiType = nextType;
+        state.activeBag.size = nextType === 'blob' ? state.layout.bagSize * 1.10 : state.layout.bagSize;
+      }
+    });
+
+    function getDroidSVG(id) {
+      if (id === 'rocky') {
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="18" y="20" width="64" height="62" rx="14" fill="#6b7280" stroke="#1f2937" stroke-width="5"/>
+          <polygon points="18,34 32,12 50,24 68,12 82,34" fill="#9ca3af" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
+          <rect x="28" y="40" width="44" height="18" rx="6" fill="#111827"/>
+          <rect x="33" y="44" width="14" height="9" rx="3" fill="#f59e0b"/>
+          <rect x="53" y="44" width="14" height="9" rx="3" fill="#f59e0b"/>
+          <rect x="34" y="64" width="32" height="10" rx="4" fill="#374151" stroke="#1f2937" stroke-width="3"/>
+          <line x1="42" y1="64" x2="42" y2="74" stroke="#1f2937" stroke-width="2.5"/>
+          <line x1="50" y1="64" x2="50" y2="74" stroke="#1f2937" stroke-width="2.5"/>
+          <line x1="58" y1="64" x2="58" y2="74" stroke="#1f2937" stroke-width="2.5"/>
+        </svg>`;
+      }
+      if (id === 'bouncer') {
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="52" r="32" fill="#ef4444" stroke="#7f1d1d" stroke-width="5"/>
+          <ellipse cx="38" cy="36" rx="11" ry="6" fill="rgba(255,255,255,0.55)" transform="rotate(-25 38 36)"/>
+          <path d="M18 52 Q50 38 82 52" fill="none" stroke="#991b1b" stroke-width="4"/>
+          <rect x="28" y="46" width="44" height="16" rx="8" fill="#111827"/>
+          <circle cx="40" cy="54" r="6" fill="#fde047"/>
+          <circle cx="60" cy="54" r="6" fill="#fde047"/>
+          <path d="M40 70 Q50 78 60 70" fill="none" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="50" cy="14" r="7" fill="#fca5a5" stroke="#7f1d1d" stroke-width="3"/>
+          <line x1="50" y1="21" x2="50" y2="28" stroke="#7f1d1d" stroke-width="4"/>
+        </svg>`;
+      }
+      if (id === 'iceman') {
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="50,8 80,26 84,68 50,88 16,68 20,26" fill="#38bdf8" stroke="#0c4a6e" stroke-width="5" stroke-linejoin="round"/>
+          <polygon points="50,8 66,22 50,36 34,22" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
+          <rect x="26" y="40" width="48" height="18" rx="9" fill="#0f172a"/>
+          <polygon points="32,45 46,45 42,54 34,54" fill="#67e8f9"/>
+          <polygon points="68,45 54,45 58,54 66,54" fill="#67e8f9"/>
+          <rect x="34" y="64" width="32" height="9" rx="4" fill="#bae6fd" stroke="#0c4a6e" stroke-width="3"/>
+          <polygon points="22,28 10,16 18,38" fill="#bae6fd" stroke="#0c4a6e" stroke-width="3"/>
+          <polygon points="78,28 90,16 82,38" fill="#bae6fd" stroke="#0c4a6e" stroke-width="3"/>
+        </svg>`;
+      }
+      if (id === 'blob') {
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22 68 Q16 34 36 22 Q50 12 66 24 Q86 36 78 68 Q76 84 62 82 Q50 90 38 82 Q24 84 22 68 Z" fill="#22c55e" stroke="#14532d" stroke-width="5"/>
+          <circle cx="34" cy="30" r="6" fill="#bbf7d0" opacity="0.7"/>
+          <circle cx="68" cy="34" r="4.5" fill="#bbf7d0" opacity="0.7"/>
+          <rect x="28" y="42" width="44" height="18" rx="9" fill="#052e16"/>
+          <circle cx="39" cy="51" r="6.5" fill="#a3e635"/>
+          <circle cx="61" cy="51" r="5" fill="#a3e635"/>
+          <circle cx="40" cy="50" r="2.2" fill="#052e16"/>
+          <circle cx="60" cy="50" r="1.8" fill="#052e16"/>
+          <path d="M36 68 Q43 74 50 68 Q57 74 64 68" fill="none" stroke="#dcfce7" stroke-width="4" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (id === 'magic') {
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <rect x="26" y="10" width="48" height="24" rx="4" fill="#1e1b4b" stroke="#e2e8f0" stroke-width="3.5"/>
+          <rect x="26" y="26" width="48" height="6" fill="#a855f7"/>
+          <rect x="16" y="32" width="68" height="7" rx="3.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="3"/>
+          <rect x="24" y="39" width="52" height="44" rx="12" fill="#4c1d95" stroke="#e2e8f0" stroke-width="4"/>
+          <rect x="30" y="48" width="40" height="16" rx="6" fill="#090d16"/>
+          <polygon points="36,56 41,51 46,56 41,61" fill="#e9d5ff"/>
+          <polygon points="54,56 59,51 64,56 59,61" fill="#e9d5ff"/>
+          <path d="M38 72 Q50 79 62 72" fill="none" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="80" cy="22" r="3" fill="#f8fafc"/>
+          <circle cx="18" cy="20" r="2.5" fill="#e9d5ff"/>
+        </svg>`;
+      }
+      return '';
+    }
+
+    function renderSelectGrid() {
+      const defeatedCount = AI_OPPONENTS.filter(ai => state.defeatedAIs[ai.id]).length;
+      selectProgressLabelEl.textContent = `Choose Your Opponent • ${defeatedCount}/${AI_OPPONENTS.length} Cleared`;
+      mmxGridEl.innerHTML = '';
+
+      // 3x3 layout: 0=Rocky, 1=Bouncer, 2=Coming Soon, 3=Ice Man, 4=Center Logo, 5=The Blob, 6..8=Coming Soon
+      const slots = [0, 1, 4, 2, 'center', 3, null, null, null];
+      slots.forEach((slot) => {
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'mmx-cell';
+        if (slot === 'center') {
+          cell.classList.add('center-slot');
+          cell.disabled = true;
+          cell.innerHTML = `<div class="mmx-soon-text" style="color:#fde047;font-size:12px;">BAGS<br/>1P</div>`;
+        } else if (slot === null) {
+          cell.classList.add('coming-soon');
+          cell.disabled = true;
+          cell.innerHTML = `<div class="mmx-soon-text">Coming<br/>Soon</div>`;
+        } else {
+          const ai = AI_OPPONENTS[slot];
+          const isDefeated = !!state.defeatedAIs[ai.id];
+          cell.innerHTML = `${getDroidSVG(ai.id)}<div class="mmx-name">${ai.name}</div>`;
+          if (isDefeated) {
+            cell.classList.add('defeated');
+            cell.disabled = true;
+          } else {
+            cell.addEventListener('click', () => {
+              selectOverlayEl.classList.remove('visible');
+              start1PGame(slot);
+            });
+          }
+        }
+        mmxGridEl.appendChild(cell);
+      });
+    }
+
+    function openSelectScreen() {
+      ensureAudio();
+      startOverlayEl.classList.remove('visible');
+      gameoverOverlayEl.classList.remove('visible');
+      renderSelectGrid();
+      selectOverlayEl.classList.add('visible');
+      startMusicTrack('menu', false);
+    }
+
+    start1pBtn.addEventListener('click', () => {
+      state.defeatedAIs = {};
+      openSelectScreen();
+    });
+    selectBackBtn.addEventListener('click', () => {
+      selectOverlayEl.classList.remove('visible');
+      startOverlayEl.classList.add('visible');
+      state.phase = 'menu';
+    });
     startBtn.addEventListener('click', startLocalGame);
     rematchBtn.addEventListener('click', () => {
       if (state.mode === 'online' && state.online.isHost) hostStartOnlineGame();
       else if (state.mode === '1p') {
         const playerWon = state.scores[1] > state.scores[2];
-        if (playerWon && state.aiIndex < AI_OPPONENTS.length - 1) start1PGame(state.aiIndex + 1);
-        else if (playerWon) {
+        const allDefeated = AI_OPPONENTS.every(op => state.defeatedAIs[op.id]);
+        if (playerWon && allDefeated) {
           gameoverOverlayEl.classList.remove('visible');
           startOverlayEl.classList.add('visible');
           state.phase = 'menu';
-        } else start1PGame(state.aiIndex);
+          startMusicTrack('menu', false);
+        } else if (playerWon) {
+          openSelectScreen();
+        } else {
+          start1PGame(state.aiIndex);
+        }
       }
       else startLocalGame();
     });
@@ -1974,6 +2655,7 @@
       gameoverOverlayEl.classList.remove('visible');
       startOverlayEl.classList.add('visible');
       state.phase = 'menu';
+      startMusicTrack('menu', false);
     });
 
     openHostBtn.addEventListener('click', () => {
@@ -2036,7 +2718,45 @@
       }
     });
     customTargetInput.addEventListener('blur', (e) => setTargetScore(e.target.value));
-    muteBtn.addEventListener('click', () => { state.muted = !state.muted; muteBtn.textContent = state.muted ? '🔇' : '🔊'; });
+    function openPauseMenu() {
+      if (state.phase === 'menu' || state.phase === 'gameover') return;
+      state.paused = true;
+      if (nowPlayingLabelEl && currentTrackId && MUSIC_TRACKS[currentTrackId]) {
+        nowPlayingLabelEl.textContent = `Track: ${MUSIC_TRACKS[currentTrackId].name}`;
+      }
+      pauseOverlayEl.classList.add('visible');
+    }
+
+    function closePauseMenu() {
+      state.paused = false;
+      pauseOverlayEl.classList.remove('visible');
+    }
+
+    settingsBtn.addEventListener('click', openPauseMenu);
+    resumeBtn.addEventListener('click', closePauseMenu);
+    musicVolSlider.addEventListener('input', (e) => {
+      state.musicVolume = Math.max(0, Math.min(1, Number(e.target.value) / 100));
+      updateVolumeNodes();
+    });
+    sfxVolSlider.addEventListener('input', (e) => {
+      state.sfxVolume = Math.max(0, Math.min(1, Number(e.target.value) / 100));
+      updateVolumeNodes();
+    });
+    retryBtn.addEventListener('click', () => {
+      closePauseMenu();
+      if (state.mode === 'online' && state.online.isHost) hostStartOnlineGame();
+      else if (state.mode === '1p') start1PGame(state.aiIndex);
+      else startLocalGame();
+    });
+    quitBtn.addEventListener('click', () => {
+      closePauseMenu();
+      clearPendingTimers();
+      stopOnlinePoll();
+      gameoverOverlayEl.classList.remove('visible');
+      startOverlayEl.classList.add('visible');
+      state.phase = 'menu';
+      startMusicTrack('menu', false);
+    });
     flipBtn.addEventListener('click', () => { state.isFlipped = !state.isFlipped; tableStage.classList.toggle('flipped', state.isFlipped); });
 
     /*************************************************************************
@@ -2167,6 +2887,10 @@
       const bagsToRemove = [];
 
       state.bagsOnField.forEach((bag) => {
+        if (bag.aiType === 'magic') {
+          const targetA = (typeof bag.magicTargetAlpha === 'number') ? bag.magicTargetAlpha : 1.0;
+          bag.magicAlpha += (targetA - bag.magicAlpha) * Math.min(1, dt * 3.8);
+        }
         if (bag.inHole) { bag.holeDropProgress = Math.min(1, bag.holeDropProgress + dt * 3.8); return; }
         const meta = ARCH_META[bag.arch || 'regular'];
 
@@ -2179,6 +2903,9 @@
           bag.angle += bag.vAngle * dt;
           bag.vx *= CONFIG.AIR_DRAG;
           bag.vy *= CONFIG.AIR_DRAG;
+          if (bag.aiType === 'magic' && bag.vz < 0) {
+            bag.magicTargetAlpha = 0.0;
+          }
 
           if (bag.z <= 0) {
             bag.z = 0;
@@ -2410,24 +3137,91 @@
       ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
     }
 
+    function drawArenaBackground() {
+      const { width, height } = state.layout;
+      const aiId = state.mode === '1p' ? AI_OPPONENTS[state.aiIndex]?.id : null;
+      if (!aiId) return;
+      ctx.save();
+      if (aiId === 'rocky') {
+        const g = ctx.createLinearGradient(0, 0, 0, height);
+        g.addColorStop(0, '#44403c'); g.addColorStop(0.55, '#292524'); g.addColorStop(1, '#1c1917');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = 'rgba(168,162,158,0.08)';
+        for (let i = 0; i < 9; i++) {
+          ctx.fillRect((i * 73) % width, (i * 119) % height, 68, 42);
+        }
+      } else if (aiId === 'bouncer') {
+        const g = ctx.createLinearGradient(0, 0, width, height);
+        g.addColorStop(0, '#7f1d1d'); g.addColorStop(0.5, '#450a0a'); g.addColorStop(1, '#1f0707');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = 'rgba(252,165,165,0.14)'; ctx.lineWidth = 4;
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath(); ctx.arc(width * 0.5, height * 0.35, 80 + i * 70, 0, Math.PI * 2); ctx.stroke();
+        }
+      } else if (aiId === 'iceman') {
+        const g = ctx.createLinearGradient(0, 0, 0, height);
+        g.addColorStop(0, '#0c4a6e'); g.addColorStop(0.55, '#075985'); g.addColorStop(1, '#082f49');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = 'rgba(224,242,254,0.10)';
+        for (let i = 0; i < 12; i++) {
+          const sx = (i * 89) % width, sy = (i * 137) % height;
+          ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 18, sy + 28); ctx.lineTo(sx - 18, sy + 28); ctx.closePath(); ctx.fill();
+        }
+      } else if (aiId === 'blob') {
+        const g = ctx.createLinearGradient(0, 0, 0, height);
+        g.addColorStop(0, '#14532d'); g.addColorStop(0.55, '#052e16'); g.addColorStop(1, '#021a0c');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = 'rgba(134,239,172,0.10)';
+        for (let i = 0; i < 10; i++) {
+          ctx.beginPath(); ctx.arc((i * 97) % width, (i * 149) % height, 18 + (i % 4) * 10, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (aiId === 'magic') {
+        const g = ctx.createLinearGradient(0, 0, 0, height);
+        g.addColorStop(0, '#3b0764'); g.addColorStop(0.55, '#1e1b4b'); g.addColorStop(1, '#09090b');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = 'rgba(226,232,240,0.45)';
+        for (let i = 0; i < 24; i++) {
+          const sx = (i * 79) % width, sy = (i * 131) % height;
+          const r = (i % 3 === 0) ? 2.5 : 1.4;
+          ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
     function drawBoard() {
       const { boardX, boardY, boardW, boardH, holeX, holeY, holeR } = state.layout;
-      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.36)'; drawRoundedRect(boardX + 10, boardY + 14, boardW, boardH, 12); ctx.fill(); ctx.restore();
-      ctx.save(); ctx.fillStyle = CONFIG.COLORS.woodFrame; drawRoundedRect(boardX - 4, boardY - 4, boardW + 8, boardH + 8, 13); ctx.fill();
+      const aiId = state.mode === '1p' ? AI_OPPONENTS[state.aiIndex]?.id : null;
+      const themes = {
+        rocky:   { frame: '#1c1917', c1: '#a8a29e', c2: '#78716c', c3: '#57534e', border: '#d6d3d1', radius: 6 },
+        bouncer: { frame: '#450a0a', c1: '#fca5a5', c2: '#ef4444', c3: '#b91c1c', border: '#fef08a', radius: 24 },
+        iceman:  { frame: '#0c4a6e', c1: '#e0f2fe', c2: '#7dd3fc', c3: '#0284c7', border: '#ffffff', radius: 14 },
+        blob:    { frame: '#052e16', c1: '#bbf7d0', c2: '#4ade80', c3: '#15803d', border: '#a3e635', radius: 30 },
+        magic:   { frame: '#09090b', c1: '#581c87', c2: '#3b0764', c3: '#1e1b4b', border: '#e2e8f0', radius: 10 }
+      };
+      const t = (aiId && themes[aiId]) ? themes[aiId] : null;
+      const r = t ? t.radius : 10;
+
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.38)'; drawRoundedRect(boardX + 10, boardY + 14, boardW, boardH, r + 2); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.fillStyle = t ? t.frame : CONFIG.COLORS.woodFrame; drawRoundedRect(boardX - 4, boardY - 4, boardW + 8, boardH + 8, r + 3); ctx.fill();
       const grad = ctx.createLinearGradient(boardX, boardY, boardX + boardW, boardY + boardH);
-      grad.addColorStop(0, CONFIG.COLORS.woodLight); grad.addColorStop(0.5, CONFIG.COLORS.woodMid); grad.addColorStop(1, CONFIG.COLORS.woodLight);
-      ctx.fillStyle = grad; drawRoundedRect(boardX, boardY, boardW, boardH, 10); ctx.fill();
-      ctx.save(); drawRoundedRect(boardX, boardY, boardW, boardH, 10); ctx.clip();
-      ctx.strokeStyle = 'rgba(139,94,52,0.18)'; ctx.lineWidth = 2;
+      if (t) {
+        grad.addColorStop(0, t.c1); grad.addColorStop(0.5, t.c2); grad.addColorStop(1, t.c3);
+      } else {
+        grad.addColorStop(0, CONFIG.COLORS.woodLight); grad.addColorStop(0.5, CONFIG.COLORS.woodMid); grad.addColorStop(1, CONFIG.COLORS.woodLight);
+      }
+      ctx.fillStyle = grad; drawRoundedRect(boardX, boardY, boardW, boardH, r); ctx.fill();
+      ctx.save(); drawRoundedRect(boardX, boardY, boardW, boardH, r); ctx.clip();
+      ctx.strokeStyle = t ? 'rgba(255,255,255,0.16)' : 'rgba(139,94,52,0.18)'; ctx.lineWidth = 2;
       for (let i = 1; i < 12; i++) {
         const lx = boardX + (boardW / 12) * i;
         ctx.beginPath(); ctx.moveTo(lx, boardY); ctx.bezierCurveTo(lx + 4, boardY + boardH * 0.33, lx - 4, boardY + boardH * 0.66, lx, boardY + boardH); ctx.stroke();
       }
-      ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 5; drawRoundedRect(boardX + 10, boardY + 10, boardW - 20, boardH - 20, 6); ctx.stroke();
+      ctx.strokeStyle = t ? t.border : 'rgba(255,255,255,0.65)'; ctx.lineWidth = 5; drawRoundedRect(boardX + 10, boardY + 10, boardW - 20, boardH - 20, Math.max(4, r - 4)); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(boardX + boardW * 0.15, boardY + boardH); ctx.lineTo(boardX + boardW * 0.5, boardY + boardH * 0.64); ctx.lineTo(boardX + boardW * 0.85, boardY + boardH); ctx.closePath();
       ctx.fillStyle = state.currentPlayer === 1 ? 'rgba(37,99,235,0.22)' : 'rgba(220,38,38,0.22)'; ctx.fill();
       ctx.restore();
-      ctx.beginPath(); ctx.arc(holeX, holeY, holeR + 3, 0, Math.PI * 2); ctx.fillStyle = '#5c3d22'; ctx.fill();
+      ctx.beginPath(); ctx.arc(holeX, holeY, holeR + 3, 0, Math.PI * 2); ctx.fillStyle = t ? t.frame : '#5c3d22'; ctx.fill();
       const hg = ctx.createRadialGradient(holeX - holeR * 0.2, holeY - holeR * 0.2, holeR * 0.1, holeX, holeY, holeR);
       hg.addColorStop(0, '#1a120b'); hg.addColorStop(0.75, '#090604'); hg.addColorStop(1, '#000000');
       ctx.beginPath(); ctx.arc(holeX, holeY, holeR, 0, Math.PI * 2); ctx.fillStyle = hg; ctx.fill(); ctx.restore();
@@ -2442,8 +3236,10 @@
       const size = bag.size * aimScale * (1 + bag.z / meta.heightDiv + Math.max(0, tumbleHop)) * (bag.inHole ? 1 - bag.holeDropProgress * 0.72 : 1);
       const half = size / 2;
 
+      const magicVis = bag.aiType === 'magic' ? Math.max(0, Math.min(1, bag.magicAlpha)) : 1.0;
       if (!bag.inHole) {
         ctx.save();
+        ctx.globalAlpha = magicVis;
         ctx.translate(bag.x + 4 + bag.z * 0.16, bag.y + 6 + bag.z * 0.24);
         ctx.rotate(bag.angle);
         ctx.fillStyle = `rgba(0,0,0,${Math.max(0.12, 0.34 - bag.z * 0.0011)})`;
@@ -2457,7 +3253,7 @@
       ctx.save();
       ctx.translate(bag.x, bag.y - bag.z * 0.12);
       ctx.rotate(bag.angle);
-      if (bag.inHole) ctx.globalAlpha = 1 - bag.holeDropProgress;
+      ctx.globalAlpha = magicVis * (bag.inHole ? (1 - bag.holeDropProgress) : 1);
       if (bag.aiType === 'bouncer') {
         const grad = ctx.createRadialGradient(-half * 0.28, -half * 0.28, size * 0.06, 0, 0, half);
         grad.addColorStop(0, '#fecaca'); grad.addColorStop(0.35, '#ef4444'); grad.addColorStop(1, '#7f1d1d');
@@ -2497,6 +3293,15 @@
         ctx.fillStyle = 'rgba(220,252,231,0.55)';
         ctx.beginPath(); ctx.arc(-half * 0.28, -half * 0.25, size * 0.11, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(half * 0.25, half * 0.18, size * 0.07, 0, Math.PI * 2); ctx.fill();
+      } else if (bag.aiType === 'magic') {
+        const grad = ctx.createLinearGradient(-half, -half, half, half);
+        grad.addColorStop(0, '#e9d5ff'); grad.addColorStop(0.4, '#7e22ce'); grad.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.22); ctx.fill();
+        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath(); ctx.arc(-half * 0.35, -half * 0.3, size * 0.06, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(half * 0.3, half * 0.25, size * 0.05, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, size * 0.075, 0, Math.PI * 2); ctx.fill();
       } else {
         const grad = ctx.createLinearGradient(-half, -half, half, half);
         grad.addColorStop(0, palette.light); grad.addColorStop(0.28, palette.main); grad.addColorStop(1, palette.dark);
@@ -2533,6 +3338,7 @@
     function render() {
       const { width, spawnY } = state.layout;
       ctx.clearRect(0, 0, width, state.layout.height);
+      drawArenaBackground();
       ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 3; ctx.setLineDash([10, 10]);
       ctx.beginPath(); ctx.moveTo(width * 0.14, spawnY - 36); ctx.lineTo(width * 0.86, spawnY - 36); ctx.stroke(); ctx.restore();
       drawBoard();
@@ -2546,7 +3352,7 @@
       if (!state.lastFrameTime) state.lastFrameTime = ts;
       const dt = Math.min(0.05, (ts - state.lastFrameTime) / 1000);
       state.lastFrameTime = ts;
-      updatePhysics(dt);
+      if (!state.paused) updatePhysics(dt);
       render();
       requestAnimationFrame(gameLoop);
     }
@@ -2557,6 +3363,11 @@
 
       updateHUD();
       checkFirebaseConnection();
+      const unlockMenuMusic = () => {
+        if (state.phase === 'menu' && !currentTrackId) startMusicTrack('menu', false);
+        window.removeEventListener('pointerdown', unlockMenuMusic);
+      };
+      window.addEventListener('pointerdown', unlockMenuMusic, { once: true });
       requestAnimationFrame(gameLoop);
     };
   </script>
