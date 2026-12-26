@@ -856,6 +856,7 @@
         <div class="hud-center">
           <div class="round-pill" id="round-pill">RND 1 • TO 11</div>
           <div class="hud-actions">
+            <button id="fullscreen-btn" class="icon-btn" type="button" title="Toggle Fullscreen">⛶</button>
             <button id="flip-btn" class="icon-btn" type="button" title="Manual Flip">↻</button>
             <button id="settings-btn" class="icon-btn" type="button" title="Settings / Pause">⚙</button>
           </div>
@@ -980,7 +981,7 @@
     <div id="select-overlay" class="modal-overlay">
       <div class="modal-card">
         <div class="mmx-header">Stage Select</div>
-        <div class="mmx-sub" id="select-progress-label">Choose Your Opponent • 0/4 Cleared</div>
+        <div class="mmx-sub" id="select-progress-label">Choose Your Opponent • 0/9 Cleared</div>
         <div class="mmx-grid" id="mmx-grid"></div>
         <button id="select-back-btn" class="btn-secondary" type="button" style="width:100%;">Back to Menu</button>
       </div>
@@ -1061,6 +1062,10 @@
       STOP_SPEED_THRESHOLD: 12,
       FLIP_DELAY_MS: 650,
       TURN_FLIP_DURATION_MS: 820,
+      BLOB_STICK_FORCE: 110,
+      BLOB_MOVE_SCALE: 0.22,
+      PHASER_PUSH_MULT: 0.78,
+      PHASER_RECV_MULT: 1.25,
       COLORS: {
         p1: { main: '#2563eb', dark: '#1e3a8a', stitch: '#dbeafe', light: '#93c5fd' },
         p2: { main: '#dc2626', dark: '#7f1d1d', stitch: '#fee2e2', light: '#fca5a5' },
@@ -1082,23 +1087,24 @@
       { id: 'rocky', name: 'Rocky', badge: 'Stone Wall', color: '#6b7280', light: '#d1d5db', dark: '#374151', desc: 'High arch stones • Zero slide • Immovable' },
       { id: 'bouncer', name: 'Bouncer', badge: 'Rubber Ball', color: '#ef4444', light: '#fca5a5', dark: '#991b1b', desc: 'Red rubber balls • Small bounce • Repels bags' },
       { id: 'iceman', name: 'Ice Man', badge: 'Frost Slide', color: '#06b6d4', light: '#a5f3fc', dark: '#155e75', desc: 'Ice cube bags • +50% slide • +25% push' },
-      { id: 'blob', name: 'The Blob', badge: 'Ooze Boss', color: '#22c55e', light: '#86efac', dark: '#166534', desc: '10% bigger ooze • Zero slide • Sticky trap' },
+      { id: 'blob', name: 'The Blob', badge: 'Ooze Boss', color: '#22c55e', light: '#86efac', dark: '#166534', desc: '10% bigger ooze • Slight give • Sticky trap' },
       { id: 'magic', name: 'Magic', badge: 'Illusionist', color: '#a855f7', light: '#e9d5ff', dark: '#581c87', desc: 'Fading invisible bags • High spin curves' },
       { id: 'slimmy', name: 'Slimey', badge: 'Slime Slug', color: '#eab308', light: '#fef08a', dark: '#854d0e', desc: 'Bubbly yellow bags • Frictionless slime trails' },
       { id: 'gravitron', name: 'Gravitron', badge: 'Magnet Bot', color: '#dc2626', light: '#d1d5db', dark: '#111827', desc: 'Magnetic bags • One-time pull pulse on land' },
       { id: 'hooker', name: 'Hooker', badge: 'Spin Queen', color: '#ec4899', light: '#fbcfe8', dark: '#831843', desc: 'Dollar bills • Air hook • Big spin kick' },
-      { id: 'bossx', name: 'X', badge: 'Final Boss', color: '#9ca3af', light: '#e5e7eb', dark: '#111827', desc: 'All styles • Strategic AI • Gray bags' }
+      { id: 'bossx', name: 'X', badge: 'Final Boss', color: '#9ca3af', light: '#e5e7eb', dark: '#111827', desc: 'All styles • Strategic AI • Gray bags' },
+      { id: 'phaser', name: 'Phaser', badge: 'Ghost Bot', color: '#e2e8f0', light: '#ffffff', dark: '#475569', desc: 'White phase bags • Passes through 1st bag • Light' }
     ];
 
     const state = {
       mode: 'local',            // 'local' | 'online' | '1p'
-      aiIndex: 0,               // 0: Rocky, 1: Bouncer, 2: Ice Man, 3: The Blob
+      aiIndex: 0,               // 0: Rocky, 1: Bouncer, 2: Ice Man, 3: The Blob, ..., 9: Phaser
       defeatedAIs: {},          // { rocky: true, ... }
-      selectedBagType: 'regular', // 'regular' | 'rocky' | 'bouncer' | 'iceman' | 'blob'
+      selectedBagType: 'regular', // 'regular' | 'rocky' | 'bouncer' | 'iceman' | 'blob' | ... | 'phaser'
       specialBagsLeft: 3,       // 3 special bags per 1P game
       specialBagsLeftByPlayer: { 1: 3, 2: 3 },
       specialBagsEnabled2P: false,
-      enabledSpecialBags: { rocky: true, bouncer: true, iceman: true, blob: true, magic: true, slimmy: true, gravitron: true, hooker: true },
+      enabledSpecialBags: { rocky: true, bouncer: true, iceman: true, blob: true, magic: true, slimmy: true, gravitron: true, hooker: true, phaser: true },
       lives: 3,
       aiDifficulty: 'medium',   // 'easy' | 'medium' | 'hard'
       aiThrowTimer: null,
@@ -1182,6 +1188,7 @@
     const menuBtn = document.getElementById('menu-btn');
     const settingsBtn = document.getElementById('settings-btn');
     const flipBtn = document.getElementById('flip-btn');
+    const fullscreenBtn = document.getElementById('fullscreen-btn');
     const pauseOverlayEl = document.getElementById('pause-overlay');
     const nowPlayingLabelEl = document.getElementById('now-playing-label');
     const musicVolSlider = document.getElementById('music-vol-slider');
@@ -1230,7 +1237,6 @@
       return 440 * Math.pow(2, (m - 69) / 12);
     }
 
-    // 16-bit Mega Man X-inspired soundtrack (each track: 32 16th-note steps = 2 bars looping)
     const MUSIC_TRACKS = {
       menu: {
         name: 'Title Theme (16-Bit X-Drive)',
@@ -1544,7 +1550,6 @@
       o.start(now);
       o.stop(now + dur + 0.02);
 
-      // Add subtle detuned 16-bit chorus voice for lead notes
       if (isLead) {
         const o2 = audioCtx.createOscillator();
         const g2 = audioCtx.createGain();
@@ -2004,7 +2009,6 @@
         }
         if (state.mode !== 'online') return;
 
-        // Apply remote throw if someone else just threw
         const g = room.game || {};
         if (g.lastThrowId && g.lastThrowId !== state.online.lastThrowId && g.lastThrow) {
           state.online.lastThrowId = g.lastThrowId;
@@ -2135,6 +2139,9 @@
       if (type === 'hooker') {
         return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="26" height="26" rx="7" fill="#db2777" stroke="#fbcfe8" stroke-width="2.2"/><path d="M5 5 L27 27 M27 5 L5 27 M16 3 L29 16 L16 29 L3 16 Z" stroke="#09090b" stroke-width="1.6" fill="none"/><circle cx="16" cy="16" r="4.5" fill="#fdf2f8"/></svg>`;
       }
+      if (type === 'phaser') {
+        return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="24" height="24" rx="6" fill="rgba(255,255,255,0.78)" stroke="#94a3b8" stroke-width="2.4" stroke-dasharray="4,2"/><rect x="9" y="9" width="14" height="14" rx="3" fill="rgba(226,232,240,0.55)" stroke="#64748b" stroke-width="1.4"/></svg>`;
+      }
       return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="24" height="24" rx="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/><rect x="8" y="8" width="16" height="16" rx="2.5" fill="none" stroke="#dbeafe" stroke-width="1.6" stroke-dasharray="3,2"/></svg>`;
     }
 
@@ -2144,7 +2151,6 @@
       specialBagBtn.classList.toggle('visible', show);
       if (!show) return;
       const unlocked = getUnlockedBagTypes();
-      const depleted = state.specialBagsLeft <= 0 && unlocked.length > 1;
       if (state.specialBagsLeft <= 0 && state.selectedBagType !== 'regular') {
         state.selectedBagType = 'regular';
       }
@@ -2153,7 +2159,7 @@
       }
       specialBagBtn.innerHTML = getBagIconSVG(state.selectedBagType);
       specialBagBtn.classList.toggle('depleted', state.specialBagsLeft <= 0);
-      const borderMap = { regular: '#93c5fd', rocky: '#d1d5db', bouncer: '#fca5a5', iceman: '#a5f3fc', blob: '#86efac', magic: '#e9d5ff', slimmy: '#fef08a', gravitron: '#dc2626', hooker: '#ec4899' };
+      const borderMap = { regular: '#93c5fd', rocky: '#d1d5db', bouncer: '#fca5a5', iceman: '#a5f3fc', blob: '#86efac', magic: '#e9d5ff', slimmy: '#fef08a', gravitron: '#dc2626', hooker: '#ec4899', phaser: '#e2e8f0' };
       specialBagBtn.style.borderColor = state.specialBagsLeft <= 0 ? '#64748b' : (borderMap[state.selectedBagType] || '#93c5fd');
     }
 
@@ -2178,40 +2184,50 @@
         z: 0, vx: 0, vy: 0, vz: 0,
         angle: (Math.random() - 0.5) * 0.2,
         vAngle: 0,
-        spin: 0, // -1 (CCW, left hook) to +1 (CW, right hook)
+        spin: 0,
         size: effectiveAiType === 'blob' ? baseSize * 1.10 : baseSize,
         arch: ai && ai.id === 'rocky' ? 'high' : state.throwArch,
         inAir: false, onBoard: false, inHole: false, holeDropProgress: 0, scored: false,
         holeTumbleChecked: false, isTumbling: false, tumbleTimer: 0,
         isStuck: false, stuckTo: null, bounced: false, lowInitialSlideBoost: false,
-        magicAlpha: 1.0, magicTargetAlpha: 1.0
+        magicAlpha: 1.0, magicTargetAlpha: 1.0,
+        // Phaser special power: ignore first bag contacted on table
+        phasedBag: null,
+        phaseUsed: false
       };
     }
 
-    function launchBagAtTarget(bag, targetX, targetY, arch, accuracy = 0.7, speedMult = 1.0) {
+    function launchBagAtTarget(bag, targetX, targetY, arch, accuracy = 0.7, speedMult = 1.0, exact = false) {
       const meta = ARCH_META[arch];
       bag.arch = arch;
-      // Scale AI accuracy by 1-Player difficulty: hard = 1.0, medium = 15% worse, easy = 30% worse
-      const diffMult = state.aiDifficulty === 'easy' ? 0.55 : (state.aiDifficulty === 'medium' ? 0.70 : 0.85);
-      const adjAccuracy = Math.max(0.10, accuracy * diffMult);
-      // Add inaccuracy scatter based on adjusted accuracy (1.0 = exact)
-      const spread = (1 - adjAccuracy) * state.layout.boardW * 0.62;
-      let tx = targetX + (Math.random() * 2 - 1) * spread;
-      let ty = targetY + (Math.random() * 2 - 1) * spread;
+      const isBossX = (bag.player === 2 && state.mode === '1p' && AI_OPPONENTS[state.aiIndex]?.id === 'bossx');
+      // Base difficulty multiplier
+      let diffMult = state.aiDifficulty === 'easy' ? 0.55 : (state.aiDifficulty === 'medium' ? 0.70 : 0.85);
+      // Boss X is 10% better at throwing his other bags
+      if (isBossX) diffMult = Math.min(1.0, diffMult * 1.10);
 
-      // Chance for AI to undershoot or overshoot the board (short or far, not wildly off)
-      const missChance = state.aiDifficulty === 'easy' ? 0.20 : (state.aiDifficulty === 'medium' ? 0.10 : 0.03);
-      if (Math.random() < missChance) {
-        const isShort = Math.random() < 0.5;
-        const { boardY, boardH } = state.layout;
-        if (isShort) {
-          ty = boardY + boardH + (0.04 + Math.random() * 0.10) * boardH;
-        } else {
-          ty = boardY - (0.04 + Math.random() * 0.10) * boardH;
+      let tx = targetX;
+      let ty = targetY;
+      if (!exact) {
+        const adjAccuracy = Math.max(0.10, accuracy * diffMult);
+        const spread = (1 - adjAccuracy) * state.layout.boardW * 0.62;
+        tx = targetX + (Math.random() * 2 - 1) * spread;
+        ty = targetY + (Math.random() * 2 - 1) * spread;
+
+        // Chance for AI to undershoot or overshoot the board (short or far)
+        const baseMissChance = state.aiDifficulty === 'easy' ? 0.20 : (state.aiDifficulty === 'medium' ? 0.10 : 0.03);
+        const missChance = isBossX ? baseMissChance * 0.90 : baseMissChance;
+        if (Math.random() < missChance) {
+          const isShort = Math.random() < 0.5;
+          const { boardY, boardH } = state.layout;
+          if (isShort) {
+            ty = boardY + boardH + (0.04 + Math.random() * 0.10) * boardH;
+          } else {
+            ty = boardY - (0.04 + Math.random() * 0.10) * boardH;
+          }
         }
       }
 
-      const isBossX = (bag.player === 2 && state.mode === '1p' && AI_OPPONENTS[state.aiIndex]?.id === 'bossx');
       if (isBossX) {
         const { boardX, boardY, boardW, boardH } = state.layout;
         const padX = bag.size * 0.55;
@@ -2224,19 +2240,16 @@
       const dy = ty - bag.y;
       const dist = Math.hypot(dx, dy) || 1;
       const nx = dx / dist;
-      const ny = dy / dist;
 
-      // Estimate flight time using a reasonable vz for the chosen arch
       const vz = Math.min(meta.vzMax, Math.max(meta.vzMin, dist * 1.35 * meta.vzMult));
       const flightTime = (2 * vz) / CONFIG.GRAVITY;
-      // Compensate for AIR_DRAG (applied per ~60fps frame) so high-arch shots actually reach the hole
       const frames = flightTime * 60;
       const dragComp = frames > 1 ? (frames * (1 - CONFIG.AIR_DRAG)) / (1 - Math.pow(CONFIG.AIR_DRAG, frames)) : 1;
 
       bag.vx = (dx / flightTime) * dragComp * speedMult;
       bag.vy = (dy / flightTime) * dragComp * speedMult;
       bag.vz = vz;
-      bag.spin = (Math.random() * 2 - 1) * 0.2;
+      bag.spin = exact ? 0 : (Math.random() * 2 - 1) * 0.2;
       bag.vAngle = bag.spin * 10 + nx * 2;
       bag.inAir = true;
 
@@ -2244,9 +2257,9 @@
         const bIsMagic = b.aiType === 'magic' || b.hasMagicPower;
         const bagIsMagic = bag.aiType === 'magic' || bag.hasMagicPower;
         if (bIsMagic && b.player !== bag.player) {
-          b.magicTargetAlpha = 1.0; // AI threw -> player's magic bags reappear
+          b.magicTargetAlpha = 1.0;
         } else if (bIsMagic && b.player === bag.player && bagIsMagic) {
-          b.magicTargetAlpha = 0.0; // Magic AI threw next bag -> fade out
+          b.magicTargetAlpha = 0.0;
         }
       });
       state.bagsOnField.push(bag);
@@ -2263,51 +2276,40 @@
       const ai = AI_OPPONENTS[state.aiIndex];
       const bag = state.activeBag;
       const { holeX, holeY, holeR, bagSize } = state.layout;
-      const thrownCount = CONFIG.BAGS_PER_PLAYER - state.bagsLeft[2]; // 0, 1, 2, 3
+      const thrownCount = CONFIG.BAGS_PER_PLAYER - state.bagsLeft[2];
 
       if (ai.id === 'rocky') {
         if (thrownCount === 0) {
-          // Block the front of the hole first (70% accuracy)
           launchBagAtTarget(bag, holeX, holeY + holeR + bagSize * 0.52, 'high', 0.70, 1.0);
         } else if (thrownCount === 1) {
-          // Throw 2: high-arch shot toward the hole
           launchBagAtTarget(bag, holeX, holeY, 'high', 0.68, 1.0);
         } else {
-          // Throws 3 & 4: ~30% chance to sink straight into the hole
           const isSink = Math.random() < 0.30;
           launchBagAtTarget(bag, holeX, holeY, 'high', isSink ? 1.0 : 0.65, 1.0);
         }
       } else if (ai.id === 'bouncer') {
-        // Bouncer always throws regular or high arch shots, aiming to bounce in the hole or clear the board
         const arch = (thrownCount % 2 === 0) ? 'regular' : 'high';
         const enemyOnBoard = state.bagsOnField.find(b => b.player === 1 && !b.inHole && !b.inAir && isPointOnBoard(b.x, b.y) && !(b.aiType === 'magic' && b.magicAlpha < 0.35));
         if (enemyOnBoard && thrownCount === 1) {
-          // Clear the opponent's bag off the board with a pinpoint bounce shot
           launchBagAtTarget(bag, enemyOnBoard.x, enemyOnBoard.y, arch, 0.98, 1.0);
         } else {
-          // Best 3-point shooter in the game
           launchBagAtTarget(bag, holeX, holeY, arch, 0.98, 1.0);
         }
       } else if (ai.id === 'iceman') {
         const { boardY, boardH } = state.layout;
         if (thrownCount === 0) {
-          // First bag: left or right of the hole to block sides
           const side = Math.random() < 0.5 ? -1 : 1;
           launchBagAtTarget(bag, holeX + side * (holeR + bagSize * 0.52), holeY + boardH * 0.08, 'regular', 0.80, 0.94);
         } else if (thrownCount === 1 || thrownCount === 2) {
-          // Following 2 bags: fast low-arch sliding throws that land lower on the board and slide up the middle
           launchBagAtTarget(bag, holeX, boardY + boardH * 0.66, 'low', 0.78, 0.86);
         } else {
-          // 4th bag: fast sliding shot toward the hole from the lower board
           launchBagAtTarget(bag, holeX, boardY + boardH * 0.62, 'low', 0.76, 0.84);
         }
       } else if (ai.id === 'blob') {
-        // Position the bag off-center so The Blob takes angled shots into the hole/blockers
         const angleSide = (thrownCount % 2 === 0 ? -1 : 1);
         const maxOffset = state.layout.boardW * 0.42;
         bag.x = Math.max(bag.size * 0.6, Math.min(state.layout.width - bag.size * 0.6, holeX + angleSide * maxOffset));
 
-        // First throw sets a tight angled block; last 3 throws are high-arch shots aimed right into the hole
         if (thrownCount === 0) {
           const frontBackRound = (state.round % 2 === 1);
           if (frontBackRound) {
@@ -2316,10 +2318,8 @@
             launchBagAtTarget(bag, holeX + angleSide * (holeR + bagSize * 0.55), holeY, 'high', 0.90, 1.0);
           }
         } else if (thrownCount === 3) {
-          // 4th throw: pinpoint high-arch shot directly into the hole
           launchBagAtTarget(bag, holeX, holeY, 'high', 1.0, 1.0);
         } else {
-          // Throws 2 & 3: high-arch shots with strong accuracy at the hole
           launchBagAtTarget(bag, holeX, holeY, 'high', 0.96, 1.0);
         }
       } else if (ai.id === 'magic') {
@@ -2339,7 +2339,6 @@
         const slimeThrowsCount = state.slimmyTwoFinisherRound ? 2 : 3;
 
         if (thrownCount < slimeThrowsCount) {
-          // First two throws: aim just left/right of the hole, sometimes straight at the hole
           const isStraightShot = Math.random() < 0.30;
           const side = (thrownCount === 0) ? state.slimmyFirstSide : (thrownCount === 1 ? -state.slimmyFirstSide : 0);
           const sideOffset = isStraightShot ? 0 : side * (holeR + bagSize * 0.38);
@@ -2347,19 +2346,16 @@
           const targetY = boardY + boardH * 0.76;
           launchBagAtTarget(bag, laneX, targetY, 'low', 0.92, 0.88);
         } else {
-          // Finisher: very accurate high-arch shot right at the hole
           launchBagAtTarget(bag, holeX, holeY, 'high', 0.98, 1.0);
         }
       } else if (ai.id === 'gravitron') {
         const { boardW } = state.layout;
-        // Find a player bag close to the hole
         const nearHoleBag = state.bagsOnField.find(b =>
           b.player === 1 && !b.inHole && !b.inAir && isPointOnBoard(b.x, b.y) &&
           Math.hypot(b.x - holeX, b.y - holeY) < holeR + bagSize * 1.15 &&
           !(b.aiType === 'magic' && b.magicAlpha < 0.35)
         );
         if (nearHoleBag) {
-          // Throw to the left or right of the player's bag to pull it away from the hole
           const side = nearHoleBag.x >= holeX ? 1 : -1;
           const pullDist = bagSize * 0.72;
           const targetX = Math.max(state.layout.boardX + bagSize * 0.5, Math.min(state.layout.boardX + boardW - bagSize * 0.5, nearHoleBag.x + side * pullDist));
@@ -2377,15 +2373,22 @@
         launchBagAtTarget(bag, holeX, holeY, 'regular', 0.94, 1.0);
         const flightTime = (2 * bag.vz) / CONFIG.GRAVITY;
         bag.spin = spinVal;
-        // Compensate vx for the in-air lateral hook drift (0.5 * 145 * spin * flightTime)
         bag.vx -= 0.5 * 145 * bag.spin * flightTime;
         bag.vAngle = bag.spin * 26;
+      } else if (ai.id === 'phaser') {
+        // Phaser aims to phase straight through blockers into the hole
+        const blocker = state.bagsOnField.find(b => b.player === 1 && !b.inHole && !b.inAir && isPointOnBoard(b.x, b.y) && b.y > holeY);
+        if (blocker) {
+          bag.x = Math.max(bag.size * 0.6, Math.min(state.layout.width - bag.size * 0.6, holeX + (blocker.x - holeX) * 0.15));
+          launchBagAtTarget(bag, holeX, holeY, 'low', 0.90, 0.96);
+        } else {
+          launchBagAtTarget(bag, holeX, holeY, thrownCount % 2 === 0 ? 'low' : 'regular', 0.88, 1.0);
+        }
       } else if (ai.id === 'bossx') {
         bag.isGray = true;
         bag.hasMagicPower = state.scores[1] >= 7;
         const playerBags = state.bagsOnField.filter(b => b.player === 1 && !b.inHole && !b.inAir && isPointOnBoard(b.x, b.y));
         const myBags = state.bagsOnField.filter(b => b.player === 2 && !b.inHole && !b.inAir && isPointOnBoard(b.x, b.y));
-        // Only trigger magnet when an opponent's bag is at least 30% over the hole
         const playerOverHole = playerBags.find(b => {
           const distOtherHole = Math.hypot(b.x - holeX, b.y - holeY);
           const otherRadius = b.size * 0.5;
@@ -2395,7 +2398,6 @@
         const myOverHole = myBags.find(b => Math.hypot(b.x - holeX, b.y - holeY) < holeR + bagSize * 0.85);
         const frontBlocker = myBags.some(b => Math.hypot(b.x - holeX, b.y - (holeY + holeR + bagSize * 0.5)) < bagSize);
 
-        // Find if player has a few bags touching each other
         let touchingCluster = null;
         for (let i = 0; i < playerBags.length; i++) {
           const cluster = [playerBags[i]];
@@ -2407,12 +2409,12 @@
           if (cluster.length >= 2) { touchingCluster = cluster; break; }
         }
 
-        if (thrownCount === 0 && !frontBlocker && Math.random() < 0.90) {
+        // First bag: much more accurate placement right in front of the hole
+        if (thrownCount === 0 && !frontBlocker) {
           bag.aiType = Math.random() < 0.5 ? 'rocky' : 'blob';
           if (bag.aiType === 'blob') bag.size = state.layout.bagSize * 1.10;
-          launchBagAtTarget(bag, holeX, holeY + holeR + bagSize * 0.50, 'high', 1.0, 1.0);
+          launchBagAtTarget(bag, holeX, holeY + holeR + bagSize * 0.48, 'high', 1.0, 1.0, true);
         } else if (playerOverHole) {
-          // Pull opponent's overhanging bag away as far as possible with the magnet
           bag.aiType = 'gravitron';
           const side = playerOverHole.x >= holeX ? 1 : -1;
           const pullR = bag.size * 1.45;
@@ -2434,17 +2436,15 @@
           bag.aiType = 'bouncer';
           launchBagAtTarget(bag, myOverHole.x, myOverHole.y, 'high', 1.0, 1.0);
         } else if (playerBags.length > 0 && (state.scores[1] > state.scores[2] || Math.random() < 0.52)) {
-          // Strategically target the player bag closest to the hole with Ice Man (or Slimey) inside safe board bounds
           const useSlimmy = Math.random() < 0.45;
           bag.aiType = useSlimmy ? 'slimmy' : 'iceman';
           const target = playerBags.slice().sort((a, b) => Math.hypot(a.x - holeX, a.y - holeY) - Math.hypot(b.x - holeX, b.y - holeY))[0];
           const clampedY = Math.min(state.layout.boardY + state.layout.boardH * 0.72, Math.max(state.layout.boardY + bag.size, target.y));
           launchBagAtTarget(bag, target.x, clampedY, useSlimmy ? 'regular' : 'high', 1.0, useSlimmy ? 0.94 : 1.0);
-        } else if (!frontBlocker && (thrownCount === 0 || (state.scores[2] >= state.scores[1] && Math.random() < 0.55))) {
-          // Protect the lead or open with a heavy Rocky/Blob blocker
+        } else if (!frontBlocker && (state.scores[2] >= state.scores[1] && Math.random() < 0.55)) {
           bag.aiType = Math.random() < 0.5 ? 'rocky' : 'blob';
           if (bag.aiType === 'blob') bag.size = state.layout.bagSize * 1.10;
-          launchBagAtTarget(bag, holeX, holeY + holeR + bagSize * 0.50, 'high', 1.0, 1.0);
+          launchBagAtTarget(bag, holeX, holeY + holeR + bagSize * 0.48, 'high', 1.0, 1.0);
         } else {
           bag.aiType = 'bouncer';
           launchBagAtTarget(bag, holeX, holeY, 'high', 1.0, 1.0);
@@ -2513,7 +2513,7 @@
       gameoverOverlayEl.classList.remove('visible');
       spawnActiveBag();
       startMusicTrack(ai.id, false);
-      showToast(`Stage ${aiIdx + 1}: vs ${ai.name}!`, ai.color, 1300);
+      showToast(`Stage ${aiIdx + 1}: vs ${ai.name}!`, ai.color === '#e2e8f0' ? '#475569' : ai.color, 1300);
     }
 
     function startLocalGame() {
@@ -2612,7 +2612,7 @@
           }
         } else {
           badge.textContent = 'Defeat';
-          badge.style.background = ai.color;
+          badge.style.background = ai.color === '#e2e8f0' ? '#475569' : ai.color;
           titleEl.textContent = `${ai.name} Wins!`;
           subEl.textContent = 'First to 11 (Cancellation ON)';
           rematchBtn.textContent = `Retry vs ${ai.name}`;
@@ -2630,7 +2630,6 @@
     function triggerTurnHandoff() {
       state.phase = 'handoff';
       if (state.mode === 'local') {
-        // Blue (P1) always plays unflipped (bottom); Red (P2) always plays flipped (top)
         state.isFlipped = (state.currentPlayer === 2);
         tableStage.classList.toggle('flipped', state.isFlipped);
         const pColor = state.currentPlayer === 1 ? CONFIG.COLORS.p1.main : CONFIG.COLORS.p2.main;
@@ -2641,7 +2640,7 @@
         tableStage.classList.remove('flipped');
         const ai = AI_OPPONENTS[state.aiIndex];
         const label = state.currentPlayer === 1 ? 'Your Turn' : `${ai.name}'s Turn`;
-        const pColor = state.currentPlayer === 1 ? CONFIG.COLORS.p1.main : ai.color;
+        const pColor = state.currentPlayer === 1 ? CONFIG.COLORS.p1.main : (ai.color === '#e2e8f0' ? '#475569' : ai.color);
         updateHUD();
         showToast(label, pColor, 750);
       } else {
@@ -2751,7 +2750,6 @@
       try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
 
       const throwLineY = getThrowLineY();
-      // Only throw if the finger actually swiped past the throw line
       if (pos.y >= throwLineY) {
         hintBannerEl.style.opacity = '0.92';
         return;
@@ -2770,10 +2768,8 @@
 
       const elapsed = Math.max(0.10, Math.min(0.42, (performance.now() - state.drag.startTime) / 1000));
       const rawSpeed = Math.min(1400, dist / elapsed);
-      // Distance-weighted blend (75% swipe length, 25% velocity) for a wide, predictable mid-range
       const blended = Math.min(CONFIG.MAX_FLICK_SPEED, dist * 3.1 + rawSpeed * 0.28);
       const t = Math.max(0, Math.min(1, (blended - 60) / (CONFIG.MAX_FLICK_SPEED - 60)));
-      // Concave curve (0.72) stretches resolution around the middle of the board
       const curvedT = Math.pow(t, 0.72);
       const minUsablePower = CONFIG.MAX_FLICK_SPEED * 0.32;
       const power = (minUsablePower + curvedT * (CONFIG.MAX_FLICK_SPEED - minUsablePower)) * state.flickPower;
@@ -2785,16 +2781,15 @@
       bag.vx = nx * power * meta.vxMult;
       bag.vy = ny * power * meta.vyMult;
       bag.vz = Math.min(meta.vzMax, Math.max(meta.vzMin, power * CONFIG.FLIGHT_Z_SCALE * meta.vzMult));
-      // Flicking from the left corner imparts clockwise spin (+1 -> hooks right); right corner imparts CCW (-1 -> hooks left)
       bag.spin = state.drag.relSpin || 0;
       bag.vAngle = bag.spin * 12 + nx * 2;
       bag.inAir = true;
 
       state.bagsOnField.forEach(b => {
         if (b.aiType === 'magic' && b.player !== bag.player) {
-          b.magicTargetAlpha = 1.0; // opponent threw -> magic bags reappear
+          b.magicTargetAlpha = 1.0;
         } else if (b.aiType === 'magic' && b.player === bag.player && bag.aiType === 'magic') {
-          b.magicTargetAlpha = 0.0; // magic threw next bag -> fade out again
+          b.magicTargetAlpha = 0.0;
         }
       });
       state.bagsOnField.push(bag);
@@ -2844,7 +2839,6 @@
         const pad = bag.size * 0.55;
         const aimSize = bag.size * 1.15;
         const distToBag = Math.hypot(pos.x - bag.x, pos.y - bag.y);
-        // Larger side-grab zone so tapping just left/right of the bag still adds spin
         if (distToBag < aimSize * 1.45) {
           state.drag.relSpin = Math.max(-1, Math.min(1, (bag.x - pos.x) / (aimSize * 0.5)));
         } else {
@@ -2872,7 +2866,6 @@
       state.drag.currY = pos.y;
 
       if (pos.y >= throwLineY) {
-        // Behind the line: smoothly drag/position the bag anywhere left to right
         const pad = state.activeBag.size * 0.55;
         state.activeBag.x = Math.max(pad, Math.min(state.layout.width - pad, pos.x));
         state.activeBag.y = Math.max(throwLineY + state.activeBag.size * 0.45, Math.min(state.layout.height - pad, pos.y));
@@ -2881,7 +2874,6 @@
         state.drag.pastLine = false;
         state.drag.startTime = performance.now();
       } else {
-        // Swiped past the line: lock throw origin and show aim vector
         state.drag.pastLine = true;
       }
     });
@@ -2910,6 +2902,35 @@
         state.activeBag.size = nextType === 'blob' ? state.layout.bagSize * 1.10 : state.layout.bagSize;
       }
     });
+
+    function toggleFullscreen() {
+      const doc = document;
+      const el = doc.documentElement;
+      const fsEl = doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement;
+      if (!fsEl) {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+        if (req) {
+          Promise.resolve(req.call(el)).catch(() => {});
+        }
+      } else {
+        const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.mozCancelFullScreen || doc.msExitFullscreen;
+        if (exit) {
+          Promise.resolve(exit.call(doc)).catch(() => {});
+        }
+      }
+    }
+
+    function updateFullscreenIcon() {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+      if (fullscreenBtn) {
+        fullscreenBtn.textContent = fsEl ? '🗗' : '⛶';
+        fullscreenBtn.title = fsEl ? 'Exit Fullscreen' : 'Enter Fullscreen';
+      }
+    }
+
+    if (fullscreenBtn) fullscreenBtn.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', updateFullscreenIcon);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenIcon);
 
     function getDroidSVG(id) {
       if (id === 'rocky') {
@@ -3033,6 +3054,21 @@
           <polygon points="52,62 56,71 60,62" fill="#f9fafb"/>
         </svg>`;
       }
+      if (id === 'phaser') {
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <g opacity="0.62">
+            <rect x="20" y="22" width="60" height="58" rx="14" fill="rgba(241,245,249,0.5)" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="8,4"/>
+            <line x1="50" y1="22" x2="50" y2="10" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="50" cy="10" r="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+            <rect x="28" y="38" width="44" height="18" rx="6" fill="rgba(15,23,42,0.55)" stroke="#94a3b8" stroke-width="2"/>
+            <circle cx="40" cy="47" r="5" fill="#ffffff"/>
+            <circle cx="60" cy="47" r="5" fill="#ffffff"/>
+            <rect x="34" y="62" width="32" height="9" rx="4" fill="rgba(203,213,225,0.45)" stroke="#cbd5e1" stroke-width="2"/>
+            <line x1="12" y1="36" x2="20" y2="36" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+            <line x1="80" y1="36" x2="88" y2="36" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>`;
+      }
       return '';
     }
 
@@ -3045,30 +3081,43 @@
         : `Choose Your Opponent • ${defeatedCount}/${regularAIs.length} Cleared`;
       mmxGridEl.innerHTML = '';
 
-      // 3x3 layout: 8 opponents around the perimeter, center unlocks Boss X when all 8 are defeated
-      const slots = [0, 1, 4, 2, 'center', 3, 5, 6, 7];
+      // 3x3 layout: Blob in the middle, Phaser in the bottom right;
+      // once all 9 regular opponents are defeated, the middle square changes to Boss X
+      const slots = [0, 1, 4, 2, 'center', 5, 6, 7, 9];
       slots.forEach((slot) => {
         const cell = document.createElement('button');
         cell.type = 'button';
         cell.className = 'mmx-cell';
         if (slot === 'center') {
-          const bossIdx = AI_OPPONENTS.findIndex(ai => ai.id === 'bossx');
-          const boss = AI_OPPONENTS[bossIdx];
-          cell.innerHTML = `${getDroidSVG('bossx')}<div class="mmx-name" style="color:#f87171;">${boss.name}</div>`;
-          cell.style.borderColor = '#ef4444';
-          if (state.defeatedAIs['bossx']) {
-            cell.classList.add('defeated');
-            cell.disabled = true;
+          if (allRegularDefeated) {
+            const bossIdx = AI_OPPONENTS.findIndex(ai => ai.id === 'bossx');
+            const boss = AI_OPPONENTS[bossIdx];
+            cell.innerHTML = `${getDroidSVG('bossx')}<div class="mmx-name" style="color:#f87171;">${boss.name}</div>`;
+            cell.style.borderColor = '#ef4444';
+            if (state.defeatedAIs['bossx']) {
+              cell.classList.add('defeated');
+              cell.disabled = true;
+            } else {
+              cell.addEventListener('click', () => {
+                selectOverlayEl.classList.remove('visible');
+                start1PGame(bossIdx);
+              });
+            }
           } else {
-            cell.addEventListener('click', () => {
-              selectOverlayEl.classList.remove('visible');
-              start1PGame(bossIdx);
-            });
+            const blobIdx = AI_OPPONENTS.findIndex(ai => ai.id === 'blob');
+            const blob = AI_OPPONENTS[blobIdx];
+            const isDefeated = !!state.defeatedAIs[blob.id];
+            cell.innerHTML = `${getDroidSVG(blob.id)}<div class="mmx-name">${blob.name}</div>`;
+            if (isDefeated) {
+              cell.classList.add('defeated');
+              cell.disabled = true;
+            } else {
+              cell.addEventListener('click', () => {
+                selectOverlayEl.classList.remove('visible');
+                start1PGame(blobIdx);
+              });
+            }
           }
-        } else if (slot === null) {
-          cell.classList.add('coming-soon');
-          cell.disabled = true;
-          cell.innerHTML = `<div class="mmx-soon-text">Coming<br/>Soon</div>`;
         } else {
           const ai = AI_OPPONENTS[slot];
           const isDefeated = !!state.defeatedAIs[ai.id];
@@ -3237,6 +3286,11 @@
     /*************************************************************************
      * PHYSICS & COLLISIONS
      *************************************************************************/
+    function isOverhangingHole(bag) {
+      const { holeX, holeY, holeR } = state.layout;
+      return Math.hypot(bag.x - holeX, bag.y - holeY) < holeR + bag.size * 0.48;
+    }
+
     function resolveBagCollisions() {
       const n = state.bagsOnField.length;
       for (let i = 0; i < n; i++) {
@@ -3250,49 +3304,122 @@
           const dist = Math.hypot(dx, dy);
           const minDist = (a.size + b.size) * 0.44;
           if (dist > 0.001 && dist < minDist) {
-            const { holeX, holeY, holeR } = state.layout;
-            const aCoveringHole = Math.hypot(a.x - holeX, a.y - holeY) < holeR + a.size * 0.45;
-            const bCoveringHole = Math.hypot(b.x - holeX, b.y - holeY) < holeR + b.size * 0.45;
+            // Phaser special power: pass through the FIRST bag contacted without affecting either bag
+            const aPhasing = a.aiType === 'phaser' && (a.phasedBag === null || a.phasedBag === b);
+            const bPhasing = b.aiType === 'phaser' && (b.phasedBag === null || b.phasedBag === a);
+            if (aPhasing && !a.phaseUsed) {
+              a.phasedBag = b;
+              a.phaseUsed = true;
+              addFloatingText('PHASE!', a.x, a.y - 18, '#e2e8f0');
+              burstParticles(a.x, a.y, '#f8fafc', 8);
+              continue;
+            }
+            if (a.aiType === 'phaser' && a.phasedBag === b) {
+              continue;
+            }
+            if (bPhasing && !b.phaseUsed) {
+              b.phasedBag = a;
+              b.phaseUsed = true;
+              addFloatingText('PHASE!', b.x, b.y - 18, '#e2e8f0');
+              burstParticles(b.x, b.y, '#f8fafc', 8);
+              continue;
+            }
+            if (b.aiType === 'phaser' && b.phasedBag === a) {
+              continue;
+            }
 
-            // Blob stickiness: when an enemy bag touches a Blob bag, they stick unless covering the center hole
+            const aCoveringHole = isOverhangingHole(a);
+            const bCoveringHole = isOverhangingHole(b);
+
+            // Blob stickiness:
+            // - Blob is NOT sticky on any side that hangs over the hole
+            // - Blob IS movable by small amounts
+            // - High force contact still sticks, AND both bags move some
             if ((a.aiType === 'blob' && b.player !== a.player) || (b.aiType === 'blob' && a.player !== b.player)) {
               const blobBag = a.aiType === 'blob' ? a : b;
               const enemyBag = a.aiType === 'blob' ? b : a;
-              const enemyCovering = enemyBag === a ? aCoveringHole : bCoveringHole;
-              if (!enemyCovering) {
-                if (!enemyBag.isStuck) {
-                  enemyBag.isStuck = true;
-                  enemyBag.stuckTo = blobBag;
-                  addFloatingText('STUCK!', enemyBag.x, enemyBag.y - 20, '#4ade80');
-                  burstParticles(enemyBag.x, enemyBag.y, '#22c55e', 10);
+              const blobOverHole = isOverhangingHole(blobBag);
+              const enemyOverHole = isOverhangingHole(enemyBag);
+              const nx = dx / dist, ny = dy / dist;
+              const relSpeed = Math.hypot(b.vx - a.vx, b.vy - a.vy);
+
+              if (!blobOverHole && !enemyOverHole) {
+                const overlap = (minDist - dist) * 0.5;
+                if (relSpeed >= CONFIG.BLOB_STICK_FORCE) {
+                  // High-force impact: stick together, but move both bags some in impact direction
+                  const avgVx = (enemyBag.vx * 0.8 + blobBag.vx * 0.2) * CONFIG.BLOB_MOVE_SCALE;
+                  const avgVy = (enemyBag.vy * 0.8 + blobBag.vy * 0.2) * CONFIG.BLOB_MOVE_SCALE;
+                  if (!enemyBag.isStuck) {
+                    enemyBag.isStuck = true;
+                    enemyBag.stuckTo = blobBag;
+                    addFloatingText('STUCK!', enemyBag.x, enemyBag.y - 20, '#4ade80');
+                    burstParticles(enemyBag.x, enemyBag.y, '#22c55e', 10);
+                  }
+                  blobBag.vx = avgVx;
+                  blobBag.vy = avgVy;
+                  enemyBag.vx = avgVx;
+                  enemyBag.vy = avgVy;
+                  // Slight separation so they don't collapse to the same point
+                  a.x -= nx * overlap * 0.35; a.y -= ny * overlap * 0.35;
+                  b.x += nx * overlap * 0.35; b.y += ny * overlap * 0.35;
+                  playBagBump();
+                  continue;
+                } else {
+                  // Light contact: stick with very tiny nudge
+                  if (!enemyBag.isStuck) {
+                    enemyBag.isStuck = true;
+                    enemyBag.stuckTo = blobBag;
+                    addFloatingText('STUCK!', enemyBag.x, enemyBag.y - 20, '#4ade80');
+                    burstParticles(enemyBag.x, enemyBag.y, '#22c55e', 8);
+                  }
+                  const smallVx = (enemyBag.vx + blobBag.vx) * 0.08;
+                  const smallVy = (enemyBag.vy + blobBag.vy) * 0.08;
+                  blobBag.vx = smallVx; blobBag.vy = smallVy;
+                  enemyBag.vx = smallVx; enemyBag.vy = smallVy;
+                  continue;
                 }
-                enemyBag.vx = 0; enemyBag.vy = 0; enemyBag.vAngle = 0;
-                blobBag.vx = 0; blobBag.vy = 0; blobBag.vAngle = 0;
-                continue;
               } else if (enemyBag.isStuck) {
+                // Overhanging hole releases stickiness so bags can fall in
                 enemyBag.isStuck = false;
                 enemyBag.stuckTo = null;
               }
             }
 
-            // Already stuck bags cannot be moved or unstuck unless covering part of the hole
+            // Already stuck bags can still move slightly when bumped if not overhanging hole
             if ((a.isStuck && !aCoveringHole) || (b.isStuck && !bCoveringHole)) {
+              const nx = dx / dist, ny = dy / dist;
+              const mover = a.isStuck ? b : a;
+              const stuck = a.isStuck ? a : b;
+              if (!mover.isStuck) {
+                stuck.vx += mover.vx * CONFIG.BLOB_MOVE_SCALE * 0.5;
+                stuck.vy += mover.vy * CONFIG.BLOB_MOVE_SCALE * 0.5;
+                if (stuck.stuckTo) {
+                  stuck.stuckTo.vx += mover.vx * CONFIG.BLOB_MOVE_SCALE * 0.5;
+                  stuck.stuckTo.vy += mover.vy * CONFIG.BLOB_MOVE_SCALE * 0.5;
+                }
+                mover.vx = 0; mover.vy = 0;
+              }
+              a.x -= nx * (minDist - dist) * 0.2; a.y -= ny * (minDist - dist) * 0.2;
+              b.x += nx * (minDist - dist) * 0.2; b.y += ny * (minDist - dist) * 0.2;
               continue;
             }
 
-            const aImmovable = a.aiType === 'rocky' || a.aiType === 'blob' || (a.isStuck && !aCoveringHole);
-            const bImmovable = b.aiType === 'rocky' || b.aiType === 'blob' || (b.isStuck && !bCoveringHole);
+            const aImmovable = a.aiType === 'rocky';
+            const bImmovable = b.aiType === 'rocky';
 
             const nx = dx / dist, ny = dy / dist, overlap = (minDist - dist) * 0.5;
+            const aMoveFactor = a.aiType === 'blob' ? CONFIG.BLOB_MOVE_SCALE : 1.0;
+            const bMoveFactor = b.aiType === 'blob' ? CONFIG.BLOB_MOVE_SCALE : 1.0;
             if (!aImmovable && !bImmovable) {
-              a.x -= nx * overlap; a.y -= ny * overlap; b.x += nx * overlap; b.y += ny * overlap;
+              a.x -= nx * overlap * aMoveFactor; a.y -= ny * overlap * aMoveFactor;
+              b.x += nx * overlap * bMoveFactor; b.y += ny * overlap * bMoveFactor;
             } else if (!aImmovable) {
-              a.x -= nx * overlap * 2; a.y -= ny * overlap * 2;
+              a.x -= nx * overlap * 2 * aMoveFactor; a.y -= ny * overlap * 2 * aMoveFactor;
             } else if (!bImmovable) {
-              b.x += nx * overlap * 2; b.y += ny * overlap * 2;
+              b.x += nx * overlap * 2 * bMoveFactor; b.y += ny * overlap * 2 * bMoveFactor;
             }
 
-            // Bouncer-to-bouncer: cannot stack, bounce off each other cleanly
+            // Bouncer-to-bouncer
             if (a.aiType === 'bouncer' && b.aiType === 'bouncer') {
               const sepSpeed = 288;
               a.vx = -nx * sepSpeed; a.vy = -ny * sepSpeed;
@@ -3302,12 +3429,13 @@
               playBagBump();
               continue;
             }
-            // Bouncer bags repel other bags in the opposite direction from the point of contact
+            // Bouncer repel
             if ((a.aiType === 'bouncer' && b.aiType !== 'bouncer') || (b.aiType === 'bouncer' && a.aiType !== 'bouncer')) {
               const target = a.aiType === 'bouncer' ? b : a;
               const dir = a.aiType === 'bouncer' ? 1 : -1;
-              if (target.aiType !== 'rocky' && target.aiType !== 'blob') {
-                const repelSpeed = 378;
+              if (target.aiType !== 'rocky') {
+                const scale = target.aiType === 'blob' ? CONFIG.BLOB_MOVE_SCALE * 1.4 : (target.aiType === 'phaser' ? CONFIG.PHASER_RECV_MULT : 1.0);
+                const repelSpeed = 378 * scale;
                 target.vx = nx * dir * repelSpeed;
                 target.vy = ny * dir * repelSpeed;
                 target.vAngle += (Math.random() < 0.5 ? -1 : 1) * 14;
@@ -3317,27 +3445,25 @@
               }
             }
 
-
-
             a.lowInitialSlideBoost = false;
             b.lowInitialSlideBoost = false;
             const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
             if (rel < 0) {
-              const aPush = ARCH_META[a.arch || 'regular'].pushMult * (a.aiType === 'iceman' ? 1.25 : 1.0);
-              const bPush = ARCH_META[b.arch || 'regular'].pushMult * (b.aiType === 'iceman' ? 1.25 : 1.0);
+              const aPush = ARCH_META[a.arch || 'regular'].pushMult * (a.aiType === 'iceman' ? 1.25 : 1.0) * (a.aiType === 'phaser' ? CONFIG.PHASER_PUSH_MULT : 1.0);
+              const bPush = ARCH_META[b.arch || 'regular'].pushMult * (b.aiType === 'iceman' ? 1.25 : 1.0) * (b.aiType === 'phaser' ? CONFIG.PHASER_PUSH_MULT : 1.0);
               const pushMult = Math.max(aPush, bPush);
               const imp = -(1 + CONFIG.BAG_RESTITUTION) * rel * 0.5 * pushMult;
               const aSpd = Math.hypot(a.vx, a.vy);
               const bSpd = Math.hypot(b.vx, b.vy);
-              const prevBagScale = 0.97; // -3% impulse on stationary/previous-round bags
+              const prevBagScale = 0.97;
               if (!aImmovable) {
-                const aRecv = a.aiType === 'iceman' ? 0.90 : 1.0;
+                const aRecv = (a.aiType === 'iceman' ? 0.90 : 1.0) * (a.aiType === 'phaser' ? CONFIG.PHASER_RECV_MULT : 1.0) * (a.aiType === 'blob' ? CONFIG.BLOB_MOVE_SCALE : 1.0);
                 const aIncoming = aSpd > bSpd;
                 const aCarry = aIncoming ? 0.85 : prevBagScale;
                 a.vx -= imp * nx * aRecv * aCarry; a.vy -= imp * ny * aRecv * aCarry;
               }
               if (!bImmovable) {
-                const bRecv = b.aiType === 'iceman' ? 0.90 : 1.0;
+                const bRecv = (b.aiType === 'iceman' ? 0.90 : 1.0) * (b.aiType === 'phaser' ? CONFIG.PHASER_RECV_MULT : 1.0) * (b.aiType === 'blob' ? CONFIG.BLOB_MOVE_SCALE : 1.0);
                 const bIncoming = bSpd > aSpd;
                 const bCarry = bIncoming ? 0.85 : prevBagScale;
                 b.vx += imp * nx * bRecv * bCarry; b.vy += imp * ny * bRecv * bCarry;
@@ -3451,7 +3577,6 @@
                 bag.vx *= Math.min(0.98, meta.landKeep * iceSlideBoost * lowSlideMult);
                 bag.vy *= Math.min(0.98, meta.landKeep * iceSlideBoost * lowSlideMult);
                 if (bag.arch === 'low') bag.lowInitialSlideBoost = true;
-                // Slight landing hook: CW (+spin) pulls right (+vx), CCW (-spin) pulls left (-vx)
                 if (bag.aiType === 'hooker' && state.currentPlayer === bag.player) {
                   const hdx = holeX - bag.x;
                   const hdy = holeY - bag.y;
@@ -3490,7 +3615,6 @@
                 });
               }
 
-              // Landing on top of a bag hanging over the hole can pull both in
               let pulledBothIn = false;
               for (let k = 0; k < state.bagsOnField.length; k++) {
                 const other = state.bagsOnField[k];
@@ -3499,10 +3623,8 @@
                 const distOther = Math.hypot(bag.x - other.x, bag.y - other.y);
                 const minThreshold = bag.aiType === 'bouncer' ? 0.42 : 0.30;
                 if (distOther < (bag.size + other.size) * 0.58) {
-                  // Calculate how much of `other` is overhanging the hole (0 to 1)
                   const distOtherHole = Math.hypot(other.x - holeX, other.y - holeY);
                   const otherRadius = other.size * 0.5;
-                  // Overhang starts when bag edge crosses holeR; reaches 1.0 when center is at/inside holeR - otherRadius
                   const overhangRatio = Math.max(0, Math.min(1, (holeR + otherRadius - distOtherHole) / (other.size)));
                   if (overhangRatio >= minThreshold) {
                     const pullChance = bag.aiType === 'bouncer'
@@ -3526,7 +3648,6 @@
                 }
               }
 
-              // Low-arch landing on the back side of another bag can induce a tumble
               if (!pulledBothIn && bag.arch === 'low') {
                 for (let k = 0; k < state.bagsOnField.length; k++) {
                   const other = state.bagsOnField[k];
@@ -3576,7 +3697,6 @@
           }
 
           const spinSlideBonus = Math.min(0.03, Math.abs(bag.spin || 0) * 0.025);
-          // Check if bag is currently sliding over a slime trail
           let onSlimeTrail = false;
           for (let s = 0; s < state.slimeTrails.length; s++) {
             const tr = state.slimeTrails[s];
@@ -3599,7 +3719,6 @@
           bag.vx *= f; bag.vy *= f; bag.vAngle *= f;
 
           const dhx = holeX - bag.x, dhy = holeY - bag.y, distHole = Math.hypot(dhx, dhy);
-          // Slightly stronger gravity well from above the hole (bag.y < holeY -> dhy > 0)
           const topBoost = dhy > 0 ? 1.45 : 1.0;
           const pullRadius = holeR * (dhy > 0 ? 1.4 : 1.15);
           if (distHole < pullRadius && Math.hypot(bag.vx, bag.vy) < 420) {
@@ -3620,7 +3739,6 @@
             if (!bag.holeTumbleChecked && slideSpeed >= CONFIG.HIGH_SLIDE_HOLE_SPEED) {
               bag.holeTumbleChecked = true;
               if (Math.random() < CONFIG.HOLE_TUMBLE_CHANCE) {
-                // Skip straight over the hole with minimal extra speed and heavier spin
                 bag.vx *= 1.01;
                 bag.vy *= 1.02;
                 bag.vAngle += (Math.random() < 0.5 ? -1 : 1) * 14;
@@ -3758,6 +3876,17 @@
         for (let i = 0; i < 6; i++) {
           ctx.beginPath(); ctx.arc(width * 0.5, height * 0.30, 75 + i * 75, 0, Math.PI * 2); ctx.stroke();
         }
+      } else if (aiId === 'phaser') {
+        const g = ctx.createLinearGradient(0, 0, 0, height);
+        g.addColorStop(0, '#334155'); g.addColorStop(0.55, '#1e293b'); g.addColorStop(1, '#0f172a');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = 'rgba(226,232,240,0.12)'; ctx.lineWidth = 2;
+        for (let i = 0; i < 8; i++) {
+          const r = 60 + i * 55;
+          ctx.setLineDash([10, 12]);
+          ctx.beginPath(); ctx.arc(width * 0.5, height * 0.38, r, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.setLineDash([]);
       } else if (aiId === 'bossx') {
         const g = ctx.createLinearGradient(0, 0, 0, height);
         g.addColorStop(0, '#05070d'); g.addColorStop(0.55, '#0f172a'); g.addColorStop(1, '#020409');
@@ -3809,6 +3938,7 @@
         magic:   { frame: '#09090b', c1: '#581c87', c2: '#3b0764', c3: '#1e1b4b', border: '#e2e8f0', radius: 10 },
         slimmy:  { frame: '#422006', c1: '#fef08a', c2: '#facc15', c3: '#ca8a04', border: '#713f12', radius: 22 },
         gravitron: { frame: '#09090b', c1: '#6b7280', c2: '#374151', c3: '#1f2937', border: '#dc2626', radius: 10 },
+        phaser:  { frame: '#1e293b', c1: '#cbd5e1', c2: '#94a3b8', c3: '#475569', border: '#f8fafc', radius: 14 },
         bossx: { frame: '#020409', c1: '#334155', c2: '#0f172a', c3: '#020617', border: '#ef4444', radius: 8 },
         hooker: { frame: '#1a0414', c1: '#f472b6', c2: '#db2777', c3: '#4a044e', border: '#fbcfe8', radius: 16 }
       };
@@ -3816,243 +3946,323 @@
       const r = t ? t.radius : 10;
 
       ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.38)'; drawRoundedRect(boardX + 10, boardY + 14, boardW, boardH, r + 2); ctx.fill(); ctx.restore();
-      ctx.save(); ctx.fillStyle = t ? t.frame : CONFIG.COLORS.woodFrame; drawRoundedRect(boardX - 4, boardY - 4, boardW + 8, boardH + 8, r + 3); ctx.fill();
-      const grad = ctx.createLinearGradient(boardX, boardY, boardX + boardW, boardY + boardH);
-      if (t) {
-        grad.addColorStop(0, t.c1); grad.addColorStop(0.5, t.c2); grad.addColorStop(1, t.c3);
-      } else {
-        grad.addColorStop(0, CONFIG.COLORS.woodLight); grad.addColorStop(0.5, CONFIG.COLORS.woodMid); grad.addColorStop(1, CONFIG.COLORS.woodLight);
-      }
-      ctx.fillStyle = grad; drawRoundedRect(boardX, boardY, boardW, boardH, r); ctx.fill();
-      ctx.save(); drawRoundedRect(boardX, boardY, boardW, boardH, r); ctx.clip();
-      ctx.strokeStyle = t ? 'rgba(255,255,255,0.16)' : 'rgba(139,94,52,0.18)'; ctx.lineWidth = 2;
-      for (let i = 1; i < 12; i++) {
-        const lx = boardX + (boardW / 12) * i;
-        ctx.beginPath(); ctx.moveTo(lx, boardY); ctx.bezierCurveTo(lx + 4, boardY + boardH * 0.33, lx - 4, boardY + boardH * 0.66, lx, boardY + boardH); ctx.stroke();
-      }
-      ctx.strokeStyle = t ? t.border : 'rgba(255,255,255,0.65)'; ctx.lineWidth = 5; drawRoundedRect(boardX + 10, boardY + 10, boardW - 20, boardH - 20, Math.max(4, r - 4)); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(boardX + boardW * 0.15, boardY + boardH); ctx.lineTo(boardX + boardW * 0.5, boardY + boardH * 0.64); ctx.lineTo(boardX + boardW * 0.85, boardY + boardH); ctx.closePath();
-      ctx.fillStyle = state.currentPlayer === 1 ? 'rgba(37,99,235,0.22)' : 'rgba(220,38,38,0.22)'; ctx.fill();
-      ctx.restore();
-      ctx.beginPath(); ctx.arc(holeX, holeY, holeR + 3, 0, Math.PI * 2); ctx.fillStyle = t ? t.frame : '#5c3d22'; ctx.fill();
-      const hg = ctx.createRadialGradient(holeX - holeR * 0.2, holeY - holeR * 0.2, holeR * 0.1, holeX, holeY, holeR);
-      hg.addColorStop(0, '#1a120b'); hg.addColorStop(0.75, '#090604'); hg.addColorStop(1, '#000000');
-      ctx.beginPath(); ctx.arc(holeX, holeY, holeR, 0, Math.PI * 2); ctx.fillStyle = hg; ctx.fill(); ctx.restore();
-    }
+      ctx.save(); ctx.fillStyle = t ? t.frame : CONFIG.COLORS.woodFrame; drawRoundedRect(boardX - 5, boardY - 5, boardW + 10, boardH + 14, r + 4); ctx.fill(); ctx.restore();
+      const g = ctx.createLinearGradient(boardX, boardY, boardX + boardW, boardY + boardH);
+      g.addColorStop(0, t ? t.c1 : CONFIG.COLORS.woodLight);
+      g.addColorStop(0.5, t ? t.c2 : CONFIG.COLORS.woodMid);
+      g.addColorStop(1, t ? t.c3 : CONFIG.COLORS.woodDark);
+      ctx.save(); drawRoundedRect(boardX, boardY, boardW, boardH, r); ctx.fillStyle = g; ctx.fill(); ctx.clip();
 
-    const hookerSpriteCache = {};
-    function getHookerBagSprite(player) {
-      const key = player === 1 ? 'p1' : 'p2';
-      if (hookerSpriteCache[key]) return hookerSpriteCache[key];
-      const s = 96;
-      const c = document.createElement('canvas');
-      c.width = s; c.height = s;
-      const g = c.getContext('2d');
-      const r = s * 0.24;
-      const grad = g.createLinearGradient(0, 0, s, s);
-      grad.addColorStop(0, '#fbcfe8');
-      grad.addColorStop(0.45, player === 1 ? '#ec4899' : '#db2777');
-      grad.addColorStop(1, '#500724');
-      g.save();
-      g.beginPath();
-      g.moveTo(r, 0); g.lineTo(s - r, 0); g.quadraticCurveTo(s, 0, s, r);
-      g.lineTo(s, s - r); g.quadraticCurveTo(s, s, s - r, s);
-      g.lineTo(r, s); g.quadraticCurveTo(0, s, 0, s - r);
-      g.lineTo(0, r); g.quadraticCurveTo(0, 0, r, 0);
-      g.closePath();
-      g.fillStyle = grad;
-      g.fill();
-      g.clip();
-      g.strokeStyle = 'rgba(9, 9, 11, 0.72)';
-      g.lineWidth = 2.2;
-      const step = 16;
-      for (let d = -s; d < s * 2; d += step) {
-        g.beginPath(); g.moveTo(d, 0); g.lineTo(d + s, s); g.stroke();
-        g.beginPath(); g.moveTo(d, 0); g.lineTo(d - s, s); g.stroke();
-      }
-      g.restore();
-      g.beginPath();
-      g.moveTo(r, 0); g.lineTo(s - r, 0); g.quadraticCurveTo(s, 0, s, r);
-      g.lineTo(s, s - r); g.quadraticCurveTo(s, s, s - r, s);
-      g.lineTo(r, s); g.quadraticCurveTo(0, s, 0, s - r);
-      g.lineTo(0, r); g.quadraticCurveTo(0, 0, r, 0);
-      g.closePath();
-      g.strokeStyle = '#fdf2f8';
-      g.lineWidth = 3.5;
-      g.stroke();
-      g.fillStyle = '#fef08a';
-      g.beginPath(); g.arc(s * 0.5, s * 0.5, s * 0.14, 0, Math.PI * 2); g.fill();
-      hookerSpriteCache[key] = c;
-      return c;
-    }
-
-    function drawBeanBag(bag) {
-      if (bag.inHole && bag.holeDropProgress >= 1) return;
-      const palette = bag.player === 1 ? CONFIG.COLORS.p1 : CONFIG.COLORS.p2;
-      const meta = ARCH_META[bag.arch || 'regular'];
-      const tumbleHop = bag.isTumbling ? Math.sin(bag.tumbleTimer * Math.PI * 3.6) * 0.14 : 0;
-      const aimScale = (bag === state.activeBag && state.phase === 'aiming') ? 1.15 : 1.0;
-      const size = bag.size * aimScale * (1 + bag.z / meta.heightDiv + Math.max(0, tumbleHop)) * (bag.inHole ? 1 - bag.holeDropProgress * 0.72 : 1);
-      const half = size / 2;
-
-      const magicVis = (bag.aiType === 'magic' || bag.hasMagicPower) ? Math.max(0, Math.min(1, bag.magicAlpha)) : 1.0;
-      if (!bag.inHole) {
-        ctx.save();
-        ctx.globalAlpha = magicVis;
-        ctx.translate(bag.x + 4 + bag.z * 0.16, bag.y + 6 + bag.z * 0.24);
-        ctx.rotate(bag.angle);
-        ctx.fillStyle = `rgba(0,0,0,${Math.max(0.12, 0.34 - bag.z * 0.0011)})`;
-        if (bag.aiType === 'bouncer') {
-          ctx.beginPath(); ctx.arc(0, 0, half, 0, Math.PI * 2); ctx.fill();
-        } else {
-          drawRoundedRect(-half, -half, size, size, size * 0.22); ctx.fill();
+      if (aiId === 'rocky') {
+        ctx.fillStyle = 'rgba(28,25,23,0.18)';
+        for (let i = 0; i < 16; i++) ctx.fillRect(boardX + (i * 37) % boardW, boardY + (i * 53) % boardH, 24, 18);
+        ctx.strokeStyle = 'rgba(28,25,23,0.45)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(boardX + boardW * 0.2, boardY + boardH * 0.4); ctx.lineTo(boardX + boardW * 0.35, boardY + boardH * 0.55); ctx.lineTo(boardX + boardW * 0.3, boardY + boardH * 0.7); ctx.stroke();
+      } else if (aiId === 'bouncer') {
+        ctx.strokeStyle = 'rgba(254,240,138,0.4)'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.arc(holeX, boardY + boardH * 0.62, boardW * 0.34, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(boardX, boardY + boardH * 0.5); ctx.lineTo(boardX + boardW, boardY + boardH * 0.5); ctx.stroke();
+      } else if (aiId === 'iceman') {
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath(); ctx.moveTo(boardX, boardY + boardH * 0.35); ctx.lineTo(boardX + boardW * 0.45, boardY); ctx.lineTo(boardX + boardW * 0.7, boardY); ctx.lineTo(boardX, boardY + boardH * 0.6); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(boardX + boardW * 0.25, boardY + boardH); ctx.lineTo(boardX + boardW, boardY + boardH * 0.4); ctx.lineTo(boardX + boardW, boardY + boardH * 0.58); ctx.lineTo(boardX + boardW * 0.48, boardY + boardH); ctx.closePath(); ctx.fill();
+      } else if (aiId === 'blob') {
+        ctx.fillStyle = 'rgba(21,128,61,0.28)';
+        ctx.beginPath(); ctx.arc(boardX + boardW * 0.25, boardY + boardH * 0.45, 22, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(boardX + boardW * 0.76, boardY + boardH * 0.68, 28, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(220,252,231,0.35)';
+        ctx.beginPath(); ctx.arc(boardX + boardW * 0.22, boardY + boardH * 0.42, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(boardX + boardW * 0.72, boardY + boardH * 0.64, 9, 0, Math.PI * 2); ctx.fill();
+      } else if (aiId === 'magic') {
+        ctx.strokeStyle = 'rgba(233,213,255,0.45)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(holeX, boardY + boardH * 0.56, boardW * 0.28, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(boardX + boardW * 0.5, boardY + boardH * 0.34); ctx.lineTo(boardX + boardW * 0.74, boardY + boardH * 0.56); ctx.lineTo(boardX + boardW * 0.5, boardY + boardH * 0.78); ctx.lineTo(boardX + boardW * 0.26, boardY + boardH * 0.56); ctx.closePath(); ctx.stroke();
+      } else if (aiId === 'slimmy') {
+        ctx.fillStyle = 'rgba(254,249,195,0.38)';
+        for (let i = 0; i < 12; i++) {
+          ctx.beginPath(); ctx.arc(boardX + (i * 41 + 18) % boardW, boardY + (i * 59 + 20) % boardH, 8 + (i % 4) * 5, 0, Math.PI * 2); ctx.fill();
         }
-        ctx.restore();
+      } else if (aiId === 'gravitron') {
+        ctx.strokeStyle = 'rgba(220,38,38,0.45)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(holeX, boardY + boardH * 0.55, boardW * 0.32, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(209,213,219,0.28)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(boardX, boardY + boardH * 0.55); ctx.lineTo(boardX + boardW, boardY + boardH * 0.55); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(holeX, boardY); ctx.lineTo(holeX, boardY + boardH); ctx.stroke();
+      } else if (aiId === 'phaser') {
+        ctx.strokeStyle = 'rgba(248,250,252,0.28)'; ctx.lineWidth = 2;
+        ctx.setLineDash([8, 8]);
+        ctx.strokeRect(boardX + 14, boardY + 14, boardW - 28, boardH - 28);
+        ctx.beginPath(); ctx.arc(holeX, boardY + boardH * 0.56, boardW * 0.26, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+      } else if (aiId === 'bossx') {
+        ctx.strokeStyle = 'rgba(239,68,68,0.42)'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(boardX + 16, boardY + boardH * 0.34); ctx.lineTo(boardX + boardW - 16, boardY + boardH - 20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(boardX + boardW - 16, boardY + boardH * 0.34); ctx.lineTo(boardX + 16, boardY + boardH - 20); ctx.stroke();
+        ctx.strokeStyle = 'rgba(226,232,240,0.22)'; ctx.lineWidth = 2;
+        for (let y = boardY + 24; y < boardY + boardH; y += 28) {
+          ctx.beginPath(); ctx.moveTo(boardX, y); ctx.lineTo(boardX + boardW, y); ctx.stroke();
+        }
+      } else if (aiId === 'hooker') {
+        ctx.strokeStyle = 'rgba(9,9,11,0.55)'; ctx.lineWidth = 2;
+        const gap = 18;
+        for (let d = -boardH; d < boardW + boardH; d += gap) {
+          ctx.beginPath(); ctx.moveTo(boardX + d, boardY); ctx.lineTo(boardX + d + boardH, boardY + boardH); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(boardX + d, boardY); ctx.lineTo(boardX + d - boardH, boardY + boardH); ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(253,242,248,0.65)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(holeX, boardY + boardH * 0.56, boardW * 0.28, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(244,114,182,0.55)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(boardX + 14, boardY + 14); ctx.lineTo(boardX + boardW - 14, boardY + boardH - 14); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(boardX + boardW - 14, boardY + 14); ctx.lineTo(boardX + 14, boardY + boardH - 14); ctx.stroke();
+      } else {
+        ctx.strokeStyle = 'rgba(92,61,34,0.14)'; ctx.lineWidth = 1.5;
+        for (let i = 0; i < boardW; i += 14) { ctx.beginPath(); ctx.moveTo(boardX + i, boardY); ctx.lineTo(boardX + i + Math.sin(i * 0.15) * 4, boardY + boardH); ctx.stroke(); }
+        ctx.beginPath(); ctx.moveTo(boardX + 14, boardY + 14); ctx.lineTo(boardX + boardW - 14, boardY + 14); ctx.lineTo(boardX + boardW - 14, boardY + boardH - 14); ctx.lineTo(boardX + 14, boardY + boardH - 14); ctx.closePath();
+        ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(boardX, boardY + boardH * 0.62); ctx.lineTo(boardX + boardW, boardY + boardH * 0.62); ctx.stroke();
       }
+      ctx.restore();
+
+      ctx.save(); drawRoundedRect(boardX + 3, boardY + 3, boardW - 6, boardH - 6, Math.max(4, r - 2));
+      ctx.strokeStyle = t ? t.border : 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+
       ctx.save();
-      ctx.translate(bag.x, bag.y - bag.z * 0.12);
-      ctx.rotate(bag.angle);
-      ctx.globalAlpha = magicVis * (bag.inHole ? (1 - bag.holeDropProgress) : 1);
-      if (bag.isGray) ctx.filter = 'grayscale(100%)';
-      const isP1 = bag.player === 1;
-      if (bag.aiType === 'bouncer') {
-        const grad = ctx.createRadialGradient(-half * 0.28, -half * 0.28, size * 0.06, 0, 0, half);
-        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.35, palette.main); grad.addColorStop(1, palette.dark); }
-        else { grad.addColorStop(0, '#fecaca'); grad.addColorStop(0.35, '#ef4444'); grad.addColorStop(1, '#7f1d1d'); }
-        ctx.fillStyle = grad;
-        ctx.beginPath(); ctx.arc(0, 0, half, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = isP1 ? palette.dark : '#450a0a'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.52)';
-        ctx.beginPath(); ctx.ellipse(-half * 0.3, -half * 0.32, size * 0.14, size * 0.08, -0.6, 0, Math.PI * 2); ctx.fill();
-      } else if (bag.aiType === 'rocky') {
-        const grad = ctx.createLinearGradient(-half, -half, half, half);
-        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.45, palette.main); grad.addColorStop(1, palette.dark); }
-        else { grad.addColorStop(0, '#d1d5db'); grad.addColorStop(0.45, '#6b7280'); grad.addColorStop(1, '#374151'); }
-        ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.28); ctx.fill();
-        ctx.strokeStyle = isP1 ? palette.dark : '#1f2937'; ctx.lineWidth = 2.2; ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        ctx.beginPath(); ctx.arc(-half * 0.35, -half * 0.25, size * 0.08, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(17,24,39,0.28)';
-        ctx.beginPath(); ctx.arc(half * 0.3, half * 0.22, size * 0.11, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(-half * 0.1, half * 0.35, size * 0.06, 0, Math.PI * 2); ctx.fill();
-      } else if (bag.aiType === 'iceman') {
-        const grad = ctx.createLinearGradient(-half, -half, half, half);
-        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.4, palette.main); grad.addColorStop(1, palette.dark); }
-        else { grad.addColorStop(0, 'rgba(224,242,254,0.95)'); grad.addColorStop(0.4, 'rgba(56,189,248,0.85)'); grad.addColorStop(1, 'rgba(14,116,144,0.92)'); }
-        ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.14); ctx.fill();
-        ctx.strokeStyle = isP1 ? palette.stitch : 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.48)';
-        ctx.beginPath(); ctx.moveTo(-half * 0.72, -half * 0.72); ctx.lineTo(-half * 0.1, -half * 0.72); ctx.lineTo(-half * 0.72, -half * 0.1); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(-half * 0.2, half * 0.35); ctx.lineTo(half * 0.45, -half * 0.2); ctx.stroke();
-      } else if (bag.aiType === 'blob') {
-        const grad = ctx.createRadialGradient(-half * 0.2, -half * 0.2, size * 0.08, 0, 0, half * 1.1);
-        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.45, palette.main); grad.addColorStop(1, palette.dark); }
-        else { grad.addColorStop(0, '#bbf7d0'); grad.addColorStop(0.45, '#22c55e'); grad.addColorStop(1, '#14532d'); }
-        ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.44); ctx.fill();
-        ctx.strokeStyle = isP1 ? palette.dark : '#052e16'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = 'rgba(220,252,231,0.55)';
-        ctx.beginPath(); ctx.arc(-half * 0.28, -half * 0.25, size * 0.11, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(half * 0.25, half * 0.18, size * 0.07, 0, Math.PI * 2); ctx.fill();
-      } else if (bag.aiType === 'slimmy') {
-        const grad = ctx.createRadialGradient(-half * 0.25, -half * 0.25, size * 0.08, 0, 0, half * 1.1);
-        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.45, palette.main); grad.addColorStop(1, palette.dark); }
-        else { grad.addColorStop(0, '#fef9c3'); grad.addColorStop(0.45, '#eab308'); grad.addColorStop(1, '#854d0e'); }
-        ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.34); ctx.fill();
-        ctx.strokeStyle = isP1 ? palette.dark : '#713f12'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = 'rgba(254,249,195,0.75)';
-        ctx.beginPath(); ctx.arc(-half * 0.3, -half * 0.28, size * 0.11, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(half * 0.24, -half * 0.05, size * 0.08, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(-half * 0.05, half * 0.28, size * 0.09, 0, Math.PI * 2); ctx.fill();
-      } else if (bag.aiType === 'magic') {
-        const grad = ctx.createLinearGradient(-half, -half, half, half);
-        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.4, palette.main); grad.addColorStop(1, palette.dark); }
-        else { grad.addColorStop(0, '#e9d5ff'); grad.addColorStop(0.4, '#7e22ce'); grad.addColorStop(1, '#1e1b4b'); }
-        ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.22); ctx.fill();
-        ctx.strokeStyle = isP1 ? palette.stitch : '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = '#f8fafc';
-        ctx.beginPath(); ctx.arc(-half * 0.35, -half * 0.3, size * 0.06, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(half * 0.3, half * 0.25, size * 0.05, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(0, 0, size * 0.075, 0, Math.PI * 2); ctx.fill();
-      } else if (bag.aiType === 'gravitron') {
-        const grad = ctx.createLinearGradient(-half, -half, half, half);
-        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.45, palette.main); grad.addColorStop(1, palette.dark); }
-        else { grad.addColorStop(0, '#9ca3af'); grad.addColorStop(0.45, '#374151'); grad.addColorStop(1, '#111827'); }
-        ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.2); ctx.fill();
-        ctx.strokeStyle = isP1 ? palette.stitch : '#dc2626'; ctx.lineWidth = 2.2; ctx.stroke();
+      const hg = ctx.createRadialGradient(holeX - holeR * 0.25, holeY - holeR * 0.25, holeR * 0.1, holeX, holeY, holeR);
+      hg.addColorStop(0, '#2e2014'); hg.addColorStop(0.55, '#120b06'); hg.addColorStop(1, '#040201');
+      ctx.beginPath(); ctx.arc(holeX, holeY, holeR, 0, Math.PI * 2); ctx.fillStyle = hg; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = t ? t.border : 'rgba(92,61,34,0.85)'; ctx.stroke(); ctx.restore();
+    }
+
+    function drawSlimeTrails() {
+      if (state.slimeTrails.length === 0) return;
+      ctx.save();
+      state.slimeTrails.forEach((tr) => {
+        ctx.fillStyle = 'rgba(234, 179, 8, 0.58)';
         ctx.beginPath();
-        ctx.arc(0, -half * 0.08, size * 0.22, 0, Math.PI, false);
-        ctx.strokeStyle = isP1 ? palette.stitch : '#ef4444';
-        ctx.lineWidth = Math.max(2.5, size * 0.11);
+        ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(254, 249, 195, 0.55)';
+        ctx.beginPath();
+        ctx.arc(tr.x - tr.r * 0.28, tr.y - tr.r * 0.28, tr.r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    function drawPulseWaves() {
+      if (state.pulseWaves.length === 0) return;
+      ctx.save();
+      state.pulseWaves.forEach((pw) => {
+        ctx.globalAlpha = Math.max(0, pw.life * 0.78);
+        ctx.strokeStyle = pw.color;
+        ctx.lineWidth = 5 * pw.life + 1;
+        ctx.beginPath();
+        ctx.arc(pw.x, pw.y, pw.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(pw.x, pw.y, pw.r * 0.72, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    function drawBeanBag(bag, overrideSize = null) {
+      let c = bag.player === 1 ? CONFIG.COLORS.p1 : CONFIG.COLORS.p2;
+      if (bag.isGray) {
+        c = { main: '#6b7280', dark: '#111827', stitch: '#e5e7eb', light: '#d1d5db' };
+      } else if (bag.aiType === 'phaser') {
+        c = { main: 'rgba(248, 250, 252, 0.85)', dark: '#94a3b8', stitch: '#64748b', light: '#ffffff' };
+      }
+      const heightDiv = ARCH_META[bag.arch || 'regular'].heightDiv;
+      let scale = 1 + bag.z / heightDiv, alpha = 1;
+      if (bag.inHole) { scale = Math.max(0.18, 1 - bag.holeDropProgress * 0.82); alpha = Math.max(0, 1 - bag.holeDropProgress * 0.95); }
+      if (bag.aiType === 'magic' || bag.hasMagicPower) {
+        alpha *= Math.max(0, Math.min(1, bag.magicAlpha));
+      }
+      if (bag.aiType === 'phaser') {
+        alpha *= bag.phaseUsed ? 0.88 : 0.68;
+      }
+      const drawSize = (overrideSize || bag.size) * scale, half = drawSize / 2;
+      const sx = bag.x + bag.z * 0.14 + 4, sy = bag.y + bag.z * 0.24 + 5;
+
+      if (!bag.inHole) {
+        ctx.save(); ctx.translate(sx, sy); ctx.rotate(bag.angle);
+        ctx.fillStyle = `rgba(0,0,0,${Math.max(0.1, 0.36 - bag.z / 700) * alpha})`;
+        if (bag.aiType === 'bouncer') { ctx.beginPath(); ctx.arc(0, 0, half, 0, Math.PI * 2); }
+        else drawRoundedRect(-half, -half, drawSize, drawSize, bag.aiType === 'blob' ? drawSize * 0.42 : drawSize * 0.24);
+        ctx.fill(); ctx.restore();
+      }
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(bag.x, bag.y - bag.z * 0.22); ctx.rotate(bag.angle);
+      if (bag.isGray) {
+        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.24);
+        ctx.fillStyle = c.main; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = c.dark; ctx.stroke();
+        ctx.save();
+        ctx.strokeStyle = 'rgba(229,231,235,0.45)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-half * 0.52, -half * 0.52); ctx.lineTo(half * 0.52, half * 0.52);
+        ctx.moveTo(half * 0.52, -half * 0.52); ctx.lineTo(-half * 0.52, half * 0.52); ctx.stroke();
+        ctx.restore();
+        drawRoundedRect(-half * 0.72, -half * 0.72, drawSize * 0.72, drawSize * 0.72, drawSize * 0.14);
+        ctx.strokeStyle = c.stitch; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+      } else if (bag.aiType === 'bouncer') {
+        const bg = ctx.createRadialGradient(-half * 0.3, -half * 0.3, half * 0.1, 0, 0, half);
+        bg.addColorStop(0, '#fca5a5'); bg.addColorStop(0.45, '#ef4444'); bg.addColorStop(1, '#991b1b');
+        ctx.beginPath(); ctx.arc(0, 0, half, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = '#7f1d1d'; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(-half * 0.32, -half * 0.32, half * 0.28, half * 0.16, -0.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fill();
+      } else if (bag.aiType === 'rocky') {
+        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.28);
+        ctx.fillStyle = '#6b7280'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#1f2937'; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.arc(-half * 0.3, -half * 0.3, half * 0.18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(17,24,39,0.32)'; ctx.beginPath(); ctx.arc(half * 0.28, half * 0.22, half * 0.2, 0, Math.PI * 2); ctx.fill();
+      } else if (bag.aiType === 'iceman') {
+        const ig = ctx.createLinearGradient(-half, -half, half, half);
+        ig.addColorStop(0, '#e0f2fe'); ig.addColorStop(0.5, '#38bdf8'); ig.addColorStop(1, '#0284c7');
+        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.16);
+        ctx.fillStyle = ig; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#e0f2fe'; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.42)';
+        ctx.beginPath(); ctx.moveTo(-half * 0.7, -half * 0.7); ctx.lineTo(half * 0.1, -half * 0.7); ctx.lineTo(-half * 0.7, half * 0.1); ctx.closePath(); ctx.fill();
+      } else if (bag.aiType === 'blob') {
+        const og = ctx.createRadialGradient(-half * 0.25, -half * 0.25, half * 0.1, 0, 0, half * 1.1);
+        og.addColorStop(0, '#86efac'); og.addColorStop(0.55, '#22c55e'); og.addColorStop(1, '#14532d');
+        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.42);
+        ctx.fillStyle = og; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#052e16'; ctx.stroke();
+        ctx.fillStyle = 'rgba(220,252,231,0.55)'; ctx.beginPath(); ctx.arc(-half * 0.3, -half * 0.3, half * 0.18, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(half * 0.28, half * 0.18, half * 0.12, 0, Math.PI * 2); ctx.fill();
+      } else if (bag.aiType === 'magic') {
+        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.22);
+        ctx.fillStyle = '#7e22ce'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#e5e7eb'; ctx.stroke();
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        for (let s = 0; s < 8; s++) {
+          const r = (s % 2 === 0) ? half * 0.48 : half * 0.18;
+          const a = (s * Math.PI) / 4;
+          if (s === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+          else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+        }
+        ctx.closePath(); ctx.fill();
+      } else if (bag.aiType === 'slimmy') {
+        const sg = ctx.createRadialGradient(-half * 0.25, -half * 0.25, half * 0.1, 0, 0, half * 1.1);
+        sg.addColorStop(0, '#fef08a'); sg.addColorStop(0.55, '#eab308'); sg.addColorStop(1, '#854d0e');
+        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.34);
+        ctx.fillStyle = sg; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#854d0e'; ctx.stroke();
+        ctx.fillStyle = 'rgba(254,249,195,0.82)';
+        ctx.beginPath(); ctx.arc(-half * 0.32, -half * 0.30, half * 0.20, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(half * 0.26, -half * 0.12, half * 0.14, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-half * 0.08, half * 0.30, half * 0.16, 0, Math.PI * 2); ctx.fill();
+      } else if (bag.aiType === 'gravitron') {
+        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.22);
+        ctx.fillStyle = '#374151'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#111827'; ctx.stroke();
+        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = Math.max(3, drawSize * 0.14);
+        ctx.beginPath();
+        ctx.moveTo(-half * 0.42, -half * 0.42); ctx.lineTo(-half * 0.42, half * 0.12);
+        ctx.arc(0, half * 0.12, half * 0.42, Math.PI, 0, true);
+        ctx.lineTo(half * 0.42, -half * 0.42);
         ctx.stroke();
         ctx.fillStyle = '#d1d5db';
-        ctx.fillRect(-size * 0.28, -size * 0.22, size * 0.13, size * 0.11);
-        ctx.fillRect(size * 0.15, -size * 0.22, size * 0.13, size * 0.11);
+        ctx.fillRect(-half * 0.56, -half * 0.50, half * 0.28, half * 0.24);
+        ctx.fillRect(half * 0.28, -half * 0.50, half * 0.28, half * 0.24);
       } else if (bag.aiType === 'hooker') {
-        const sprite = getHookerBagSprite(bag.player);
-        ctx.drawImage(sprite, -half, -half, size, size);
+        const pg = ctx.createLinearGradient(-half, -half, half, half);
+        pg.addColorStop(0, '#f472b6'); pg.addColorStop(0.5, '#db2777'); pg.addColorStop(1, '#831843');
+        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.26);
+        ctx.fillStyle = pg; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fbcfe8'; ctx.stroke();
+        ctx.strokeStyle = '#09090b'; ctx.lineWidth = Math.max(1.4, drawSize * 0.055);
+        ctx.beginPath();
+        ctx.moveTo(-half * 0.78, -half * 0.78); ctx.lineTo(half * 0.78, half * 0.78);
+        ctx.moveTo(half * 0.78, -half * 0.78); ctx.lineTo(-half * 0.78, half * 0.78);
+        ctx.moveTo(0, -half * 0.90); ctx.lineTo(half * 0.90, 0); ctx.lineTo(0, half * 0.90); ctx.lineTo(-half * 0.90, 0); ctx.closePath();
+        ctx.stroke();
+        ctx.fillStyle = '#fdf2f8';
+        ctx.beginPath(); ctx.arc(0, 0, half * 0.28, 0, Math.PI * 2); ctx.fill();
+      } else if (bag.aiType === 'phaser') {
+        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.24);
+        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fill();
+        ctx.lineWidth = 2.5; ctx.strokeStyle = bag.phaseUsed ? '#64748b' : '#cbd5e1';
+        ctx.setLineDash(bag.phaseUsed ? [] : [5, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        drawRoundedRect(-half * 0.62, -half * 0.62, drawSize * 0.62, drawSize * 0.62, drawSize * 0.14);
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.6; ctx.stroke();
       } else {
-        const grad = ctx.createLinearGradient(-half, -half, half, half);
-        grad.addColorStop(0, palette.light); grad.addColorStop(0.28, palette.main); grad.addColorStop(1, palette.dark);
-        ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.2); ctx.fill();
-        ctx.strokeStyle = palette.dark; ctx.lineWidth = 2; ctx.stroke();
-        ctx.setLineDash([4, 3]); ctx.strokeStyle = palette.stitch; ctx.lineWidth = 1.6;
-        const pad = size * 0.14; drawRoundedRect(-half + pad, -half + pad, size - pad * 2, size - pad * 2, size * 0.1); ctx.stroke(); ctx.setLineDash([]);
+        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.24);
+        ctx.fillStyle = c.main; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = c.dark; ctx.stroke();
+        drawRoundedRect(-half * 0.72, -half * 0.72, drawSize * 0.72, drawSize * 0.72, drawSize * 0.14);
+        ctx.strokeStyle = c.stitch; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
+      }
+      if (bag.isStuck && !bag.inHole) {
+        drawRoundedRect(-half - 2, -half - 2, drawSize + 4, drawSize + 4, drawSize * 0.28);
+        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.5; ctx.stroke();
       }
       ctx.restore();
     }
 
-    function drawAimIndicator() {
-      if (!state.drag.active || !state.activeBag || !state.drag.pastLine) return;
-      const dx = state.drag.currX - state.drag.startX, dy = state.drag.currY - state.drag.startY, dist = Math.hypot(dx, dy);
-      if (dist < 10 || dy > -6) return;
-      const len = Math.min(200, dist * 1.45), ex = state.activeBag.x + (dx / dist) * len, ey = state.activeBag.y + (dy / dist) * len;
+    function drawThrowLine() {
+      if (state.phase !== 'aiming') return;
+      const y = getThrowLineY();
       ctx.save();
-      ctx.strokeStyle = ARCH_META[state.throwArch].aimColor;
-      ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.setLineDash([8, 9]);
-      ctx.beginPath(); ctx.moveTo(state.activeBag.x, state.activeBag.y); ctx.lineTo(ex, ey); ctx.stroke(); ctx.setLineDash([]);
-      ctx.beginPath(); ctx.arc(ex, ey, 7, 0, Math.PI * 2);
-      ctx.fillStyle = state.currentPlayer === 1 ? CONFIG.COLORS.p1.light : CONFIG.COLORS.p2.light;
-      ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore();
+      ctx.strokeStyle = state.drag.pastLine ? 'rgba(34, 197, 94, 0.75)' : 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(state.layout.width - 24, y); ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawAimGuide() {
+      if (!state.drag.active || !state.activeBag || !state.drag.pastLine) return;
+      const bag = state.activeBag, dx = state.drag.currX - state.drag.startX, dy = state.drag.currY - state.drag.startY;
+      if (dy > -14) return;
+      const dist = Math.hypot(dx, dy);
+      if (dist < CONFIG.MIN_FLICK_DISTANCE) return;
+      const spin = state.drag.relSpin || 0;
+      const aimColor = ARCH_META[state.throwArch].aimColor;
+      const nx = dx / dist, ny = dy / dist;
+      const arrowLen = Math.min(82, Math.max(46, dist * 0.55));
+      const ex = bag.x + nx * arrowLen;
+      const ey = bag.y + ny * arrowLen;
+      ctx.save();
+      ctx.strokeStyle = aimColor; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath(); ctx.moveTo(bag.x, bag.y); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.setLineDash([]);
+      const ang = Math.atan2(ny, nx);
+      ctx.fillStyle = aimColor;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - Math.cos(ang - 0.55) * 11, ey - Math.sin(ang - 0.55) * 11);
+      ctx.lineTo(ex - Math.cos(ang + 0.55) * 11, ey - Math.sin(ang + 0.55) * 11);
+      ctx.closePath(); ctx.fill();
+      if (Math.abs(spin) > 0.2) {
+        const s = spin > 0 ? 1 : -1;
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(bag.x + s * 22, bag.y - 4);
+        ctx.quadraticCurveTo(bag.x + s * 36, bag.y - 26, bag.x + s * 24, bag.y - 44);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     function drawEffects() {
-      state.particles.forEach(p => { ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
-      state.floatingTexts.forEach(ft => {
-        ctx.save(); ctx.globalAlpha = Math.max(0, ft.life); ctx.font = '900 24px -apple-system, BlinkMacSystemFont, sans-serif'; ctx.textAlign = 'center';
-        ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 5; ctx.strokeText(ft.text, ft.x, ft.y); ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
-      });
+      state.particles.forEach(p => { ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+      state.floatingTexts.forEach(ft => { ctx.save(); ctx.globalAlpha = Math.max(0, ft.life); ctx.font = '900 22px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText(ft.text, ft.x, ft.y); ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore(); });
     }
 
     function render() {
-      const { width, spawnY } = state.layout;
-      ctx.clearRect(0, 0, width, state.layout.height);
+      ctx.clearRect(0, 0, state.layout.width, state.layout.height);
       drawArenaBackground();
-      ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 3; ctx.setLineDash([10, 10]);
-      ctx.beginPath(); ctx.moveTo(width * 0.14, spawnY - 36); ctx.lineTo(width * 0.86, spawnY - 36); ctx.stroke(); ctx.restore();
       drawBoard();
-      if (state.slimeTrails.length > 0) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.42)';
-        state.slimeTrails.forEach(tr => {
-          ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2); ctx.fill();
-        });
-        ctx.restore();
-      }
-      state.bagsOnField.filter(b => !b.inAir).forEach(drawBeanBag);
-      state.bagsOnField.filter(b => b.inAir).forEach(drawBeanBag);
-      if (state.activeBag && state.phase === 'aiming') drawBeanBag(state.activeBag);
-      if (state.pulseWaves.length > 0) {
-        state.pulseWaves.forEach(pw => {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, pw.life);
-          ctx.strokeStyle = pw.color;
-          ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.arc(pw.x, pw.y, pw.r, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-        });
+      drawSlimeTrails();
+      drawPulseWaves();
+      drawThrowLine();
+      const sorted = state.bagsOnField.slice().sort((a, b) => (a.inHole !== b.inHole ? (a.inHole ? -1 : 1) : a.z - b.z));
+      sorted.forEach(b => drawBeanBag(b));
+      if (state.activeBag && (state.phase === 'aiming' || state.phase === 'handoff')) {
+        drawAimGuide();
+        drawBeanBag(state.activeBag, state.activeBag.size * 1.15);
       }
       drawEffects();
     }
@@ -4061,24 +4271,16 @@
       if (!state.lastFrameTime) state.lastFrameTime = ts;
       const dt = Math.min(0.05, (ts - state.lastFrameTime) / 1000);
       state.lastFrameTime = ts;
-      if (!state.paused) updatePhysics(dt);
+      if (!state.paused && state.phase !== 'menu' && state.phase !== 'gameover') updatePhysics(dt);
       render();
       requestAnimationFrame(gameLoop);
     }
 
-    window.onload = () => {
-      fbUrlInput.value = CONFIG.FIREBASE_DB_URL;
-      resizeCanvas();
-
-      updateHUD();
-      checkFirebaseConnection();
-      const unlockMenuMusic = () => {
-        if (state.phase === 'menu' && !currentTrackId) startMusicTrack('menu', false);
-        window.removeEventListener('pointerdown', unlockMenuMusic);
-      };
-      window.addEventListener('pointerdown', unlockMenuMusic, { once: true });
-      requestAnimationFrame(gameLoop);
-    };
+    resizeCanvas();
+    updateHUD();
+    updateVolumeNodes();
+    checkFirebaseConnection();
+    requestAnimationFrame(gameLoop);
   </script>
 </body>
 </html>
