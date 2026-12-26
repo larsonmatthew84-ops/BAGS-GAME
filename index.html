@@ -191,32 +191,6 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
     }
 
-    .conn-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: var(--panel-bg);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
-      padding: 2px 9px;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .conn-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #9ca3af;
-    }
-
-    .conn-pill.connected .conn-dot { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
-    .conn-pill.connecting .conn-dot { background: #f59e0b; }
-    .conn-pill.offline .conn-dot { background: #ef4444; }
-
     .hud-actions {
       display: flex;
       gap: 6px;
@@ -418,17 +392,6 @@
       color: #9ca3af;
     }
 
-    .rules-list {
-      text-align: left;
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      font-size: 12px;
-      line-height: 1.5;
-      color: #e5e7eb;
-    }
-
     .toggle-row {
       display: flex;
       align-items: center;
@@ -498,38 +461,6 @@
       border-radius: 999px;
       background: rgba(245, 158, 11, 0.22);
       color: #fcd34d;
-    }
-
-    .slide-range {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #ef4444 0%, #f59e0b 50%, #3b82f6 100%);
-      outline: none;
-      cursor: pointer;
-    }
-
-    .slide-range::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 3px solid #1f2937;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-      cursor: pointer;
-    }
-
-    .slide-ticks {
-      display: flex;
-      justify-content: space-between;
-      margin-top: 4px;
-      font-size: 10px;
-      font-weight: 600;
-      color: #9ca3af;
     }
 
     .target-score-row {
@@ -712,6 +643,56 @@
       cursor: pointer;
     }
 
+    /* Special Bags Grid */
+    .special-bags-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .special-bag-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 10px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .special-bag-card svg {
+      width: 38px;
+      height: 38px;
+    }
+    .special-bag-card .sb-name {
+      font-size: 11px;
+      font-weight: 800;
+      color: #f9fafb;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      line-height: 1.1;
+    }
+    .special-bag-card.enabled {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.18);
+    }
+    .special-bag-card:not(.enabled) {
+      opacity: 0.45;
+      filter: grayscale(70%);
+    }
+
+    /* Lives display inside Continue Overlay only */
+    .lives-row {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px 0 18px;
+      font-size: 28px;
+    }
+
     /* Mega Man X Stage Select Overlay */
     #select-overlay .modal-card {
       max-width: 440px;
@@ -766,17 +747,6 @@
       border-color: #fde047;
       box-shadow: 0 0 16px rgba(250, 204, 21, 0.6), inset 0 0 12px rgba(250, 204, 21, 0.25);
     }
-    .mmx-cell.center-slot {
-      border-color: #f59e0b;
-      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
-      cursor: default;
-    }
-    .mmx-cell.coming-soon {
-      border-color: #334155;
-      background: repeating-linear-gradient(45deg, #0f172a, #0f172a 8px, #111827 8px, #111827 16px);
-      cursor: default;
-      opacity: 0.72;
-    }
     .mmx-cell.defeated {
       border-color: #475569;
       background: #1e293b;
@@ -813,15 +783,6 @@
       color: #f8fafc;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
       line-height: 1.05;
-    }
-    .mmx-soon-text {
-      font-size: 10px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #64748b;
-      text-align: center;
-      line-height: 1.25;
     }
 
     .vol-range::-moz-range-thumb {
@@ -885,16 +846,46 @@
       <div id="toast"></div>
     </div>
 
-    <!-- Start Menu Overlay -->
+    <!-- Start Menu Overlay (ONLY 4 buttons) -->
     <div id="start-overlay" class="modal-overlay visible">
       <div class="modal-card">
         <div class="logo-icon"><div class="logo-hole"></div></div>
-        <h1>Bags</h1>
-
-        <div class="rules-list" style="margin-top: 12px;">
-          <div>👆 <strong>Swipe &amp; flick</strong> upward to throw. Tap <strong>Arch</strong> to cycle Low / Reg / High.</div>
-          <div><strong>Hole:</strong> 3 pts &nbsp;|&nbsp; <strong>Board:</strong> 1 pt</div>
+        <h1 style="margin-bottom: 18px;">Bags</h1>
+        <button id="start-1p-btn" class="btn-primary" type="button" style="margin-bottom:10px;background:linear-gradient(180deg,#f59e0b,#b45309);box-shadow:0 5px 0 #78350f,0 10px 20px rgba(0,0,0,0.35);">1 Player</button>
+        <button id="start-btn" class="btn-primary" type="button" style="margin-bottom:10px;">2 Player</button>
+        <div class="btn-row" style="margin-top:0;">
+          <button id="open-host-btn" class="btn-secondary btn-blue" type="button">Host Online</button>
+          <button id="open-join-btn" class="btn-secondary btn-red" type="button">Join Online</button>
         </div>
+      </div>
+    </div>
+
+    <!-- 1-Player Difficulty Overlay -->
+    <div id="diff-overlay" class="modal-overlay">
+      <div class="modal-card">
+        <h1>1 Player</h1>
+        <div class="subtitle">Select Difficulty</div>
+        <div class="target-score-control">
+          <div class="slide-header" style="margin-bottom: 0;">
+            <span>Difficulty</span>
+            <span id="diff-label" class="slide-badge">Medium</span>
+          </div>
+          <div class="target-score-row">
+            <button type="button" class="target-btn diff-btn" data-diff="easy">Easy</button>
+            <button type="button" class="target-btn diff-btn active" data-diff="medium">Medium</button>
+            <button type="button" class="target-btn diff-btn" data-diff="hard">Hard</button>
+          </div>
+        </div>
+        <button id="diff-continue-btn" class="btn-primary" type="button" style="margin-bottom:10px;">Continue</button>
+        <button id="diff-back-btn" class="btn-secondary" type="button" style="width:100%;">Back</button>
+      </div>
+    </div>
+
+    <!-- 2-Player Setup Overlay -->
+    <div id="setup-2p-overlay" class="modal-overlay">
+      <div class="modal-card">
+        <h1>2 Player</h1>
+        <div class="subtitle">Match Options</div>
 
         <div class="target-score-control">
           <div class="slide-header" style="margin-bottom: 0;">
@@ -921,24 +912,40 @@
           </div>
         </div>
 
-        <div class="target-score-control">
-          <div class="slide-header" style="margin-bottom: 0;">
-            <span>1-Player Difficulty</span>
-            <span id="diff-label" class="slide-badge">Medium</span>
-          </div>
-          <div class="target-score-row">
-            <button type="button" class="target-btn diff-btn" data-diff="easy">Easy</button>
-            <button type="button" class="target-btn diff-btn active" data-diff="medium">Medium</button>
-            <button type="button" class="target-btn diff-btn" data-diff="hard">Hard</button>
-          </div>
+        <div class="toggle-row">
+          <span>Special Bags (3 per player)</span>
+          <label class="switch">
+            <input type="checkbox" id="toggle-special-2p" />
+            <span class="slider"></span>
+          </label>
         </div>
 
-        <button id="start-1p-btn" class="btn-primary" type="button" style="margin-bottom:10px;background:linear-gradient(180deg,#f59e0b,#b45309);box-shadow:0 5px 0 #78350f,0 10px 20px rgba(0,0,0,0.35);">1-Player</button>
-        <button id="start-btn" class="btn-primary" type="button">2-Player (local)</button>
-        <div class="btn-row">
-          <button id="open-host-btn" class="btn-secondary btn-blue" type="button">Host Online</button>
-          <button id="open-join-btn" class="btn-secondary btn-red" type="button">Join Online</button>
-        </div>
+        <button id="open-special-bags-btn" class="btn-secondary" type="button" style="width:100%;margin-bottom:10px;display:none;">Special Bags</button>
+        <button id="start-2p-go-btn" class="btn-primary" type="button" style="margin-bottom:10px;">Start Match</button>
+        <button id="setup-2p-back-btn" class="btn-secondary" type="button" style="width:100%;">Back</button>
+      </div>
+    </div>
+
+    <!-- Special Bags Selection Overlay -->
+    <div id="special-bags-overlay" class="modal-overlay">
+      <div class="modal-card" style="max-width:420px;">
+        <h1>Special Bags</h1>
+        <div class="subtitle">3 special bags per game per player</div>
+        <button id="special-toggle-all-btn" class="btn-secondary" type="button" style="width:100%;margin-bottom:6px;">Turn All On</button>
+        <div class="special-bags-grid" id="special-bags-grid"></div>
+        <button id="special-bags-done-btn" class="btn-primary" type="button" style="margin-top:8px;">Done</button>
+      </div>
+    </div>
+
+    <!-- Continue / Lose a Life Overlay (1P only) -->
+    <div id="continue-overlay" class="modal-overlay">
+      <div class="modal-card">
+        <div class="winner-badge" style="background:#ef4444;">You Lost</div>
+        <h1 id="continue-title">Continue?</h1>
+        <div class="subtitle" id="continue-subtitle">Lives Remaining</div>
+        <div class="lives-row" id="continue-lives-row"></div>
+        <button id="continue-yes-btn" class="btn-primary" type="button" style="margin-bottom:10px;">Continue</button>
+        <button id="continue-no-btn" class="btn-secondary" type="button" style="width:100%;">Quit to Menu</button>
       </div>
     </div>
 
@@ -960,6 +967,16 @@
           <div class="slide-control" id="join-code-wrap" style="display:none;">
             <div class="slide-header"><span>4-Letter Room Code</span></div>
             <input id="join-code-input" class="text-input" type="text" maxlength="4" placeholder="ABCD" style="text-transform:uppercase;text-align:center;letter-spacing:0.2em;font-size:20px;" />
+          </div>
+          <div id="lobby-host-special-wrap" style="display:none;">
+            <div class="toggle-row">
+              <span>Special Bags (3 per player)</span>
+              <label class="switch">
+                <input type="checkbox" id="toggle-special-online" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <button id="open-special-online-btn" class="btn-secondary" type="button" style="width:100%;margin-bottom:10px;display:none;">Special Bags</button>
           </div>
           <div class="status-msg" id="lobby-status"></div>
           <button id="lobby-connect-btn" class="btn-primary" type="button">Create Room</button>
@@ -1066,6 +1083,9 @@
       BLOB_MOVE_SCALE: 0.22,
       PHASER_PUSH_MULT: 0.78,
       PHASER_RECV_MULT: 1.25,
+      HOOKER_AIR_SPIN_FORCE: 185,
+      HOOKER_AIR_HOLE_PULL: 105,
+      HOOKER_LAND_KICK: 105,
       COLORS: {
         p1: { main: '#2563eb', dark: '#1e3a8a', stitch: '#dbeafe', light: '#93c5fd' },
         p2: { main: '#dc2626', dark: '#7f1d1d', stitch: '#fee2e2', light: '#fca5a5' },
@@ -1096,20 +1116,24 @@
       { id: 'phaser', name: 'Phaser', badge: 'Ghost Bot', color: '#e2e8f0', light: '#ffffff', dark: '#475569', desc: 'White phase bags • Passes through 1st bag • Light' }
     ];
 
+    const ALL_SPECIAL_BAG_IDS = ['rocky', 'bouncer', 'iceman', 'blob', 'magic', 'slimmy', 'gravitron', 'hooker', 'phaser'];
+
     const state = {
       mode: 'local',            // 'local' | 'online' | '1p'
-      aiIndex: 0,               // 0: Rocky, 1: Bouncer, 2: Ice Man, 3: The Blob, ..., 9: Phaser
-      defeatedAIs: {},          // { rocky: true, ... }
-      selectedBagType: 'regular', // 'regular' | 'rocky' | 'bouncer' | 'iceman' | 'blob' | ... | 'phaser'
-      specialBagsLeft: 3,       // 3 special bags per 1P game
+      aiIndex: 0,
+      defeatedAIs: {},
+      selectedBagType: 'regular',
+      specialBagsLeft: 3,
       specialBagsLeftByPlayer: { 1: 3, 2: 3 },
+      selectedBagTypeByPlayer: { 1: 'regular', 2: 'regular' },
       specialBagsEnabled2P: false,
       enabledSpecialBags: { rocky: true, bouncer: true, iceman: true, blob: true, magic: true, slimmy: true, gravitron: true, hooker: true, phaser: true },
+      specialBagsReturnOverlay: null,
       lives: 3,
-      aiDifficulty: 'medium',   // 'easy' | 'medium' | 'hard'
+      aiDifficulty: 'medium',
       aiThrowTimer: null,
-      phase: 'menu',            // 'menu' | 'aiming' | 'flying' | 'settling' | 'handoff' | 'gameover'
-      currentPlayer: 1,         // team 1 or 2
+      phase: 'menu',
+      currentPlayer: 1,
       round: 1,
       targetScore: CONFIG.TARGET_SCORE,
       scores: { 1: 0, 2: 0 },
@@ -1117,7 +1141,7 @@
       cancellationScoring: true,
       boardFriction: CONFIG.BOARD_FRICTION,
       flickPower: 0.60,
-      throwArch: 'low',         // 'low' | 'regular' | 'high'
+      throwArch: 'low',
       muted: false,
       musicVolume: 0.0,
       sfxVolume: 0.80,
@@ -1139,13 +1163,12 @@
       gameOverTimer: null,
       roundScored: false,
       lastScorer: 1,
-      // Online multiplayer state
       online: {
         dbUrl: CONFIG.FIREBASE_DB_URL,
-        status: 'offline',      // 'offline' | 'connecting' | 'connected'
+        status: 'offline',
         roomCode: null,
         isHost: false,
-        lobbyIntent: 'host',    // 'host' | 'join'
+        lobbyIntent: 'host',
         playerId: 'p_' + Math.random().toString(36).slice(2, 9),
         playerName: 'Player',
         players: {},
@@ -1174,7 +1197,28 @@
     const hintBannerEl = document.getElementById('hint-banner');
     const toastEl = document.getElementById('toast');
     const startOverlayEl = document.getElementById('start-overlay');
+    const diffOverlayEl = document.getElementById('diff-overlay');
+    const diffContinueBtn = document.getElementById('diff-continue-btn');
+    const diffBackBtn = document.getElementById('diff-back-btn');
+    const setup2pOverlayEl = document.getElementById('setup-2p-overlay');
+    const toggleSpecial2p = document.getElementById('toggle-special-2p');
+    const openSpecialBagsBtn = document.getElementById('open-special-bags-btn');
+    const start2pGoBtn = document.getElementById('start-2p-go-btn');
+    const setup2pBackBtn = document.getElementById('setup-2p-back-btn');
+    const specialBagsOverlayEl = document.getElementById('special-bags-overlay');
+    const specialBagsGridEl = document.getElementById('special-bags-grid');
+    const specialToggleAllBtn = document.getElementById('special-toggle-all-btn');
+    const specialBagsDoneBtn = document.getElementById('special-bags-done-btn');
+    const continueOverlayEl = document.getElementById('continue-overlay');
+    const continueLivesRowEl = document.getElementById('continue-lives-row');
+    const continueTitleEl = document.getElementById('continue-title');
+    const continueSubtitleEl = document.getElementById('continue-subtitle');
+    const continueYesBtn = document.getElementById('continue-yes-btn');
+    const continueNoBtn = document.getElementById('continue-no-btn');
     const lobbyOverlayEl = document.getElementById('lobby-overlay');
+    const lobbyHostSpecialWrap = document.getElementById('lobby-host-special-wrap');
+    const toggleSpecialOnline = document.getElementById('toggle-special-online');
+    const openSpecialOnlineBtn = document.getElementById('open-special-online-btn');
     const gameoverOverlayEl = document.getElementById('gameover-overlay');
     const start1pBtn = document.getElementById('start-1p-btn');
     const selectOverlayEl = document.getElementById('select-overlay');
@@ -1763,7 +1807,7 @@
       return (url || '').trim().replace(/\/+$/, '');
     }
 
-    function setOnlineStatus(status, text) {
+    function setOnlineStatus(status) {
       state.online.status = status;
     }
 
@@ -1776,12 +1820,12 @@
         const res = await fetch(`${base}/${path}.json`, opts);
         if (!res.ok) throw new Error(`Firebase error (${res.status})`);
         if (state.mode === 'online' || state.online.roomCode) {
-          setOnlineStatus('connected', 'Online');
+          setOnlineStatus('connected');
         }
         return res.json();
       } catch (err) {
         if (state.mode === 'online' || state.online.roomCode) {
-          setOnlineStatus('offline', 'Offline');
+          setOnlineStatus('offline');
         }
         throw err;
       }
@@ -1790,17 +1834,17 @@
     async function checkFirebaseConnection() {
       const base = cleanDbUrl(state.online.dbUrl || fbUrlInput.value || CONFIG.FIREBASE_DB_URL);
       if (!base) {
-        setOnlineStatus('offline', 'No URL');
+        setOnlineStatus('offline');
         return;
       }
       state.online.dbUrl = base;
-      setOnlineStatus('connecting', 'Checking...');
+      setOnlineStatus('connecting');
       try {
         const res = await fetch(`${base}/.json?shallow=true`);
         if (!res.ok) throw new Error(String(res.status));
-        setOnlineStatus('connected', state.mode === 'online' ? 'Online' : 'Ready');
+        setOnlineStatus('connected');
       } catch (_) {
-        setOnlineStatus('offline', 'Offline');
+        setOnlineStatus('offline');
       }
     }
 
@@ -1880,6 +1924,8 @@
             cancellationScoring: true,
             boardFriction: state.boardFriction,
             flickPower: 0.60,
+            specialBagsEnabled: !!state.specialBagsEnabled2P,
+            enabledSpecialBags: Object.assign({}, state.enabledSpecialBags),
             players: {
               [state.online.playerId]: { id: state.online.playerId, name, team: 1, isHost: true, joinedAt: Date.now() }
             },
@@ -1945,6 +1991,8 @@
       const starter = team1[0].id;
       const patch = {
         status: 'playing',
+        specialBagsEnabled: !!state.specialBagsEnabled2P,
+        enabledSpecialBags: Object.assign({}, state.enabledSpecialBags),
         'game/activeTeam': 1,
         'game/activePlayerId': starter,
         'game/scores': { 1: 0, 2: 0 },
@@ -1962,6 +2010,12 @@
       state.cancellationScoring = !!room.cancellationScoring;
       state.boardFriction = room.boardFriction || CONFIG.BOARD_FRICTION;
       state.flickPower = room.flickPower || 1.0;
+      state.specialBagsEnabled2P = !!room.specialBagsEnabled;
+      if (room.enabledSpecialBags) {
+        state.enabledSpecialBags = Object.assign({}, state.enabledSpecialBags, room.enabledSpecialBags);
+      }
+      state.specialBagsLeftByPlayer = { 1: 3, 2: 3 };
+      state.selectedBagTypeByPlayer = { 1: 'regular', 2: 'regular' };
       state.online.players = room.players || {};
       state.scores = room.game?.scores || { 1: 0, 2: 0 };
       state.bagsLeft = room.game?.bagsLeft || { 1: CONFIG.BAGS_PER_PLAYER, 2: CONFIG.BAGS_PER_PLAYER };
@@ -1970,6 +2024,8 @@
       state.online.activePlayerId = room.game?.activePlayerId || null;
       state.online.lastThrowId = room.game?.lastThrowId || 0;
       state.bagsOnField = [];
+      state.slimeTrails = [];
+      state.pulseWaves = [];
       state.isFlipped = false;
       tableStage.classList.remove('flipped');
       lobbyOverlayEl.classList.remove('visible');
@@ -2015,6 +2071,8 @@
           if (g.lastThrow.playerId !== state.online.playerId) {
             const t = g.lastThrow;
             const bag = createBag(t.team);
+            bag.aiType = t.aiType || null;
+            if (bag.aiType === 'blob') bag.size = state.layout.bagSize * 1.10;
             if (typeof t.x === 'number') bag.x = t.x;
             if (typeof t.y === 'number') bag.y = t.y;
             bag.arch = t.arch || 'regular';
@@ -2026,6 +2084,9 @@
             bag.inAir = true;
             state.bagsOnField.push(bag);
             state.bagsLeft[t.team] = Math.max(0, state.bagsLeft[t.team] - 1);
+            if (bag.aiType) {
+              state.specialBagsLeftByPlayer[t.team] = Math.max(0, state.specialBagsLeftByPlayer[t.team] - 1);
+            }
             state.activeBag = null;
             state.phase = 'flying';
             state.settleTimer = 0;
@@ -2053,8 +2114,8 @@
       let boardW = boardH * 0.56;
       if (state.mode === '1p') {
         const aiId = AI_OPPONENTS[state.aiIndex]?.id;
-        if (aiId === 'rocky') boardH *= 0.84;      // Rocky: shorter board
-        else if (aiId === 'iceman') boardW *= 0.80; // Ice Man: slightly skinnier board
+        if (aiId === 'rocky') boardH *= 0.84;
+        else if (aiId === 'iceman') boardW *= 0.80;
       }
       const boardX = (w - boardW) / 2;
       const boardY = Math.max(76, h * 0.12);
@@ -2069,7 +2130,7 @@
       if (state.activeBag && state.phase === 'aiming') {
         state.activeBag.x = spawnX;
         state.activeBag.y = spawnY;
-        state.activeBag.size = bagSize;
+        state.activeBag.size = state.activeBag.aiType === 'blob' ? bagSize * 1.10 : bagSize;
       }
     }
     window.addEventListener('resize', resizeCanvas);
@@ -2107,11 +2168,21 @@
     }
 
     function getUnlockedBagTypes() {
-      const types = ['regular'];
-      AI_OPPONENTS.forEach(ai => {
-        if (state.defeatedAIs[ai.id]) types.push(ai.id);
-      });
-      return types;
+      if (state.mode === '1p') {
+        const types = ['regular'];
+        AI_OPPONENTS.forEach(ai => {
+          if (state.defeatedAIs[ai.id]) types.push(ai.id);
+        });
+        return types;
+      }
+      if ((state.mode === 'local' || state.mode === 'online') && state.specialBagsEnabled2P) {
+        const types = ['regular'];
+        ALL_SPECIAL_BAG_IDS.forEach(id => {
+          if (state.enabledSpecialBags[id]) types.push(id);
+        });
+        return types;
+      }
+      return ['regular'];
     }
 
     function getBagIconSVG(type) {
@@ -2147,32 +2218,63 @@
 
     function updateSpecialBagButton() {
       if (!specialBagBtn) return;
-      const show = state.mode === '1p' && state.phase !== 'menu' && state.phase !== 'gameover';
+      const inActiveGame = state.phase !== 'menu' && state.phase !== 'gameover';
+      const is1P = state.mode === '1p';
+      const isMulti = (state.mode === 'local' || state.mode === 'online') && state.specialBagsEnabled2P;
+      const show = inActiveGame && (is1P || isMulti);
       specialBagBtn.classList.toggle('visible', show);
       if (!show) return;
+
       const unlocked = getUnlockedBagTypes();
-      if (state.specialBagsLeft <= 0 && state.selectedBagType !== 'regular') {
-        state.selectedBagType = 'regular';
-      }
-      if (!unlocked.includes(state.selectedBagType)) {
-        state.selectedBagType = 'regular';
-      }
-      specialBagBtn.innerHTML = getBagIconSVG(state.selectedBagType);
-      specialBagBtn.classList.toggle('depleted', state.specialBagsLeft <= 0);
       const borderMap = { regular: '#93c5fd', rocky: '#d1d5db', bouncer: '#fca5a5', iceman: '#a5f3fc', blob: '#86efac', magic: '#e9d5ff', slimmy: '#fef08a', gravitron: '#dc2626', hooker: '#ec4899', phaser: '#e2e8f0' };
-      specialBagBtn.style.borderColor = state.specialBagsLeft <= 0 ? '#64748b' : (borderMap[state.selectedBagType] || '#93c5fd');
+
+      if (is1P) {
+        if (state.specialBagsLeft <= 0 && state.selectedBagType !== 'regular') state.selectedBagType = 'regular';
+        if (!unlocked.includes(state.selectedBagType)) state.selectedBagType = 'regular';
+        specialBagBtn.innerHTML = getBagIconSVG(state.selectedBagType);
+        specialBagBtn.classList.toggle('depleted', state.specialBagsLeft <= 0);
+        specialBagBtn.style.borderColor = state.specialBagsLeft <= 0 ? '#64748b' : (borderMap[state.selectedBagType] || '#93c5fd');
+      } else {
+        const p = state.currentPlayer;
+        const left = state.specialBagsLeftByPlayer[p] || 0;
+        let sel = state.selectedBagTypeByPlayer[p] || 'regular';
+        if (left <= 0 && sel !== 'regular') { sel = 'regular'; state.selectedBagTypeByPlayer[p] = 'regular'; }
+        if (!unlocked.includes(sel)) { sel = 'regular'; state.selectedBagTypeByPlayer[p] = 'regular'; }
+        specialBagBtn.innerHTML = getBagIconSVG(sel);
+        specialBagBtn.classList.toggle('depleted', left <= 0 || unlocked.length <= 1);
+        specialBagBtn.style.borderColor = (left <= 0 || unlocked.length <= 1) ? '#64748b' : (borderMap[sel] || '#93c5fd');
+      }
     }
 
-    function getCurrentAI() {
-      return state.mode === '1p' ? AI_OPPONENTS[state.aiIndex] : null;
+    function renderSpecialBagsGrid() {
+      specialBagsGridEl.innerHTML = '';
+      const allOn = ALL_SPECIAL_BAG_IDS.every(id => state.enabledSpecialBags[id]);
+      specialToggleAllBtn.textContent = allOn ? 'Turn All Off' : 'Turn All On';
+      ALL_SPECIAL_BAG_IDS.forEach(id => {
+        const ai = AI_OPPONENTS.find(a => a.id === id);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'special-bag-card' + (state.enabledSpecialBags[id] ? ' enabled' : '');
+        card.innerHTML = `${getBagIconSVG(id)}<span class="sb-name">${ai ? ai.name : id}</span>`;
+        card.addEventListener('click', () => {
+          state.enabledSpecialBags[id] = !state.enabledSpecialBags[id];
+          renderSpecialBagsGrid();
+        });
+        specialBagsGridEl.appendChild(card);
+      });
     }
 
     function createBag(player) {
       const ai = (player === 2 && state.mode === '1p') ? AI_OPPONENTS[state.aiIndex] : null;
-      const p1Special = (player === 1 && state.mode === '1p' && state.specialBagsLeft > 0 && state.selectedBagType !== 'regular')
-        ? state.selectedBagType
-        : null;
-      const effectiveAiType = ai ? ai.id : p1Special;
+      let effectiveAiType = ai ? ai.id : null;
+      if (player === 1 && state.mode === '1p' && state.specialBagsLeft > 0 && state.selectedBagType !== 'regular') {
+        effectiveAiType = state.selectedBagType;
+      } else if ((state.mode === 'local' || state.mode === 'online') && state.specialBagsEnabled2P) {
+        const pSel = state.selectedBagTypeByPlayer[player] || 'regular';
+        if ((state.specialBagsLeftByPlayer[player] || 0) > 0 && pSel !== 'regular' && state.enabledSpecialBags[pSel]) {
+          effectiveAiType = pSel;
+        }
+      }
       const baseSize = state.layout.bagSize;
       return {
         player,
@@ -2191,7 +2293,6 @@
         holeTumbleChecked: false, isTumbling: false, tumbleTimer: 0,
         isStuck: false, stuckTo: null, bounced: false, lowInitialSlideBoost: false,
         magicAlpha: 1.0, magicTargetAlpha: 1.0,
-        // Phaser special power: ignore first bag contacted on table
         phasedBag: null,
         phaseUsed: false
       };
@@ -2201,9 +2302,7 @@
       const meta = ARCH_META[arch];
       bag.arch = arch;
       const isBossX = (bag.player === 2 && state.mode === '1p' && AI_OPPONENTS[state.aiIndex]?.id === 'bossx');
-      // Base difficulty multiplier
       let diffMult = state.aiDifficulty === 'easy' ? 0.55 : (state.aiDifficulty === 'medium' ? 0.70 : 0.85);
-      // Boss X is 10% better at throwing his other bags
       if (isBossX) diffMult = Math.min(1.0, diffMult * 1.10);
 
       let tx = targetX;
@@ -2214,17 +2313,13 @@
         tx = targetX + (Math.random() * 2 - 1) * spread;
         ty = targetY + (Math.random() * 2 - 1) * spread;
 
-        // Chance for AI to undershoot or overshoot the board (short or far)
         const baseMissChance = state.aiDifficulty === 'easy' ? 0.20 : (state.aiDifficulty === 'medium' ? 0.10 : 0.03);
         const missChance = isBossX ? baseMissChance * 0.90 : baseMissChance;
         if (Math.random() < missChance) {
           const isShort = Math.random() < 0.5;
           const { boardY, boardH } = state.layout;
-          if (isShort) {
-            ty = boardY + boardH + (0.04 + Math.random() * 0.10) * boardH;
-          } else {
-            ty = boardY - (0.04 + Math.random() * 0.10) * boardH;
-          }
+          if (isShort) ty = boardY + boardH + (0.04 + Math.random() * 0.10) * boardH;
+          else ty = boardY - (0.04 + Math.random() * 0.10) * boardH;
         }
       }
 
@@ -2256,11 +2351,8 @@
       state.bagsOnField.forEach(b => {
         const bIsMagic = b.aiType === 'magic' || b.hasMagicPower;
         const bagIsMagic = bag.aiType === 'magic' || bag.hasMagicPower;
-        if (bIsMagic && b.player !== bag.player) {
-          b.magicTargetAlpha = 1.0;
-        } else if (bIsMagic && b.player === bag.player && bagIsMagic) {
-          b.magicTargetAlpha = 0.0;
-        }
+        if (bIsMagic && b.player !== bag.player) b.magicTargetAlpha = 1.0;
+        else if (bIsMagic && b.player === bag.player && bagIsMagic) b.magicTargetAlpha = 0.0;
       });
       state.bagsOnField.push(bag);
       state.bagsLeft[2] -= 1;
@@ -2279,55 +2371,35 @@
       const thrownCount = CONFIG.BAGS_PER_PLAYER - state.bagsLeft[2];
 
       if (ai.id === 'rocky') {
-        if (thrownCount === 0) {
-          launchBagAtTarget(bag, holeX, holeY + holeR + bagSize * 0.52, 'high', 0.70, 1.0);
-        } else if (thrownCount === 1) {
-          launchBagAtTarget(bag, holeX, holeY, 'high', 0.68, 1.0);
-        } else {
-          const isSink = Math.random() < 0.30;
-          launchBagAtTarget(bag, holeX, holeY, 'high', isSink ? 1.0 : 0.65, 1.0);
-        }
+        if (thrownCount === 0) launchBagAtTarget(bag, holeX, holeY + holeR + bagSize * 0.52, 'high', 0.70, 1.0);
+        else if (thrownCount === 1) launchBagAtTarget(bag, holeX, holeY, 'high', 0.68, 1.0);
+        else launchBagAtTarget(bag, holeX, holeY, 'high', Math.random() < 0.30 ? 1.0 : 0.65, 1.0);
       } else if (ai.id === 'bouncer') {
         const arch = (thrownCount % 2 === 0) ? 'regular' : 'high';
         const enemyOnBoard = state.bagsOnField.find(b => b.player === 1 && !b.inHole && !b.inAir && isPointOnBoard(b.x, b.y) && !(b.aiType === 'magic' && b.magicAlpha < 0.35));
-        if (enemyOnBoard && thrownCount === 1) {
-          launchBagAtTarget(bag, enemyOnBoard.x, enemyOnBoard.y, arch, 0.98, 1.0);
-        } else {
-          launchBagAtTarget(bag, holeX, holeY, arch, 0.98, 1.0);
-        }
+        if (enemyOnBoard && thrownCount === 1) launchBagAtTarget(bag, enemyOnBoard.x, enemyOnBoard.y, arch, 0.98, 1.0);
+        else launchBagAtTarget(bag, holeX, holeY, arch, 0.98, 1.0);
       } else if (ai.id === 'iceman') {
         const { boardY, boardH } = state.layout;
         if (thrownCount === 0) {
           const side = Math.random() < 0.5 ? -1 : 1;
           launchBagAtTarget(bag, holeX + side * (holeR + bagSize * 0.52), holeY + boardH * 0.08, 'regular', 0.80, 0.94);
-        } else if (thrownCount === 1 || thrownCount === 2) {
-          launchBagAtTarget(bag, holeX, boardY + boardH * 0.66, 'low', 0.78, 0.86);
-        } else {
-          launchBagAtTarget(bag, holeX, boardY + boardH * 0.62, 'low', 0.76, 0.84);
-        }
+        } else if (thrownCount === 1 || thrownCount === 2) launchBagAtTarget(bag, holeX, boardY + boardH * 0.66, 'low', 0.78, 0.86);
+        else launchBagAtTarget(bag, holeX, boardY + boardH * 0.62, 'low', 0.76, 0.84);
       } else if (ai.id === 'blob') {
         const angleSide = (thrownCount % 2 === 0 ? -1 : 1);
         const maxOffset = state.layout.boardW * 0.42;
         bag.x = Math.max(bag.size * 0.6, Math.min(state.layout.width - bag.size * 0.6, holeX + angleSide * maxOffset));
-
         if (thrownCount === 0) {
-          const frontBackRound = (state.round % 2 === 1);
-          if (frontBackRound) {
-            launchBagAtTarget(bag, holeX, holeY + holeR + bagSize * 0.55, 'high', 0.90, 1.0);
-          } else {
-            launchBagAtTarget(bag, holeX + angleSide * (holeR + bagSize * 0.55), holeY, 'high', 0.90, 1.0);
-          }
-        } else if (thrownCount === 3) {
-          launchBagAtTarget(bag, holeX, holeY, 'high', 1.0, 1.0);
-        } else {
-          launchBagAtTarget(bag, holeX, holeY, 'high', 0.96, 1.0);
-        }
+          if (state.round % 2 === 1) launchBagAtTarget(bag, holeX, holeY + holeR + bagSize * 0.55, 'high', 0.90, 1.0);
+          else launchBagAtTarget(bag, holeX + angleSide * (holeR + bagSize * 0.55), holeY, 'high', 0.90, 1.0);
+        } else if (thrownCount === 3) launchBagAtTarget(bag, holeX, holeY, 'high', 1.0, 1.0);
+        else launchBagAtTarget(bag, holeX, holeY, 'high', 0.96, 1.0);
       } else if (ai.id === 'magic') {
         const side = (Math.random() < 0.5 ? -1 : 1);
         const offset = state.layout.boardW * (0.28 + Math.random() * 0.16);
         bag.x = Math.max(bag.size * 0.6, Math.min(state.layout.width - bag.size * 0.6, holeX + side * offset));
-        const arch = (thrownCount % 2 === 0) ? 'regular' : 'high';
-        launchBagAtTarget(bag, holeX, holeY, arch, 0.91, 1.0);
+        launchBagAtTarget(bag, holeX, holeY, (thrownCount % 2 === 0) ? 'regular' : 'high', 0.91, 1.0);
         bag.spin = side * (0.75 + Math.random() * 0.25);
         bag.vAngle = bag.spin * 18;
       } else if (ai.id === 'slimmy') {
@@ -2337,17 +2409,12 @@
           state.slimmyFirstSide = Math.random() < 0.5 ? -1 : 1;
         }
         const slimeThrowsCount = state.slimmyTwoFinisherRound ? 2 : 3;
-
         if (thrownCount < slimeThrowsCount) {
           const isStraightShot = Math.random() < 0.30;
           const side = (thrownCount === 0) ? state.slimmyFirstSide : (thrownCount === 1 ? -state.slimmyFirstSide : 0);
           const sideOffset = isStraightShot ? 0 : side * (holeR + bagSize * 0.38);
-          const laneX = holeX + sideOffset;
-          const targetY = boardY + boardH * 0.76;
-          launchBagAtTarget(bag, laneX, targetY, 'low', 0.92, 0.88);
-        } else {
-          launchBagAtTarget(bag, holeX, holeY, 'high', 0.98, 1.0);
-        }
+          launchBagAtTarget(bag, holeX + sideOffset, boardY + boardH * 0.76, 'low', 0.92, 0.88);
+        } else launchBagAtTarget(bag, holeX, holeY, 'high', 0.98, 1.0);
       } else if (ai.id === 'gravitron') {
         const { boardW } = state.layout;
         const nearHoleBag = state.bagsOnField.find(b =>
@@ -2357,33 +2424,25 @@
         );
         if (nearHoleBag) {
           const side = nearHoleBag.x >= holeX ? 1 : -1;
-          const pullDist = bagSize * 0.72;
-          const targetX = Math.max(state.layout.boardX + bagSize * 0.5, Math.min(state.layout.boardX + boardW - bagSize * 0.5, nearHoleBag.x + side * pullDist));
-          const targetY = nearHoleBag.y;
-          launchBagAtTarget(bag, targetX, targetY, 'high', 0.94, 1.0);
-        } else if (thrownCount === 0) {
-          launchBagAtTarget(bag, holeX, holeY, 'high', 0.93, 1.0);
-        } else {
-          launchBagAtTarget(bag, holeX, holeY, 'regular', 0.95, 1.0);
-        }
+          const targetX = Math.max(state.layout.boardX + bagSize * 0.5, Math.min(state.layout.boardX + boardW - bagSize * 0.5, nearHoleBag.x + side * bagSize * 0.72));
+          launchBagAtTarget(bag, targetX, nearHoleBag.y, 'high', 0.94, 1.0);
+        } else if (thrownCount === 0) launchBagAtTarget(bag, holeX, holeY, 'high', 0.93, 1.0);
+        else launchBagAtTarget(bag, holeX, holeY, 'regular', 0.95, 1.0);
       } else if (ai.id === 'hooker') {
         const side = Math.random() < 0.5 ? -1 : 1;
-        const spinVal = side * 0.85;
+        const spinVal = side * 0.92;
         bag.x = Math.max(bag.size * 0.6, Math.min(state.layout.width - bag.size * 0.6, holeX + side * state.layout.boardW * 0.28));
         launchBagAtTarget(bag, holeX, holeY, 'regular', 0.94, 1.0);
         const flightTime = (2 * bag.vz) / CONFIG.GRAVITY;
         bag.spin = spinVal;
-        bag.vx -= 0.5 * 145 * bag.spin * flightTime;
-        bag.vAngle = bag.spin * 26;
+        bag.vx -= 0.5 * CONFIG.HOOKER_AIR_SPIN_FORCE * bag.spin * flightTime;
+        bag.vAngle = bag.spin * 28;
       } else if (ai.id === 'phaser') {
-        // Phaser aims to phase straight through blockers into the hole
         const blocker = state.bagsOnField.find(b => b.player === 1 && !b.inHole && !b.inAir && isPointOnBoard(b.x, b.y) && b.y > holeY);
         if (blocker) {
           bag.x = Math.max(bag.size * 0.6, Math.min(state.layout.width - bag.size * 0.6, holeX + (blocker.x - holeX) * 0.15));
           launchBagAtTarget(bag, holeX, holeY, 'low', 0.90, 0.96);
-        } else {
-          launchBagAtTarget(bag, holeX, holeY, thrownCount % 2 === 0 ? 'low' : 'regular', 0.88, 1.0);
-        }
+        } else launchBagAtTarget(bag, holeX, holeY, thrownCount % 2 === 0 ? 'low' : 'regular', 0.88, 1.0);
       } else if (ai.id === 'bossx') {
         bag.isGray = true;
         bag.hasMagicPower = state.scores[1] >= 7;
@@ -2391,8 +2450,7 @@
         const myBags = state.bagsOnField.filter(b => b.player === 2 && !b.inHole && !b.inAir && isPointOnBoard(b.x, b.y));
         const playerOverHole = playerBags.find(b => {
           const distOtherHole = Math.hypot(b.x - holeX, b.y - holeY);
-          const otherRadius = b.size * 0.5;
-          const overhangRatio = Math.max(0, Math.min(1, (holeR + otherRadius - distOtherHole) / b.size));
+          const overhangRatio = Math.max(0, Math.min(1, (holeR + b.size * 0.5 - distOtherHole) / b.size));
           return overhangRatio >= 0.30;
         });
         const myOverHole = myBags.find(b => Math.hypot(b.x - holeX, b.y - holeY) < holeR + bagSize * 0.85);
@@ -2402,14 +2460,11 @@
         for (let i = 0; i < playerBags.length; i++) {
           const cluster = [playerBags[i]];
           for (let j = i + 1; j < playerBags.length; j++) {
-            if (Math.hypot(playerBags[i].x - playerBags[j].x, playerBags[i].y - playerBags[j].y) < bagSize * 1.15) {
-              cluster.push(playerBags[j]);
-            }
+            if (Math.hypot(playerBags[i].x - playerBags[j].x, playerBags[i].y - playerBags[j].y) < bagSize * 1.15) cluster.push(playerBags[j]);
           }
           if (cluster.length >= 2) { touchingCluster = cluster; break; }
         }
 
-        // First bag: much more accurate placement right in front of the hole
         if (thrownCount === 0 && !frontBlocker) {
           bag.aiType = Math.random() < 0.5 ? 'rocky' : 'blob';
           if (bag.aiType === 'blob') bag.size = state.layout.bagSize * 1.10;
@@ -2417,20 +2472,19 @@
         } else if (playerOverHole) {
           bag.aiType = 'gravitron';
           const side = playerOverHole.x >= holeX ? 1 : -1;
-          const pullR = bag.size * 1.45;
-          const tx = Math.max(state.layout.boardX + bag.size * 0.45, Math.min(state.layout.boardX + state.layout.boardW - bag.size * 0.45, playerOverHole.x + side * pullR));
+          const tx = Math.max(state.layout.boardX + bag.size * 0.45, Math.min(state.layout.boardX + state.layout.boardW - bag.size * 0.45, playerOverHole.x + side * bag.size * 1.45));
           launchBagAtTarget(bag, tx, playerOverHole.y, 'high', 1.0, 1.0);
         } else if (touchingCluster) {
           bag.aiType = 'hooker';
           const cx = touchingCluster.reduce((s, b) => s + b.x, 0) / touchingCluster.length;
           const cy = touchingCluster.reduce((s, b) => s + b.y, 0) / touchingCluster.length;
           const side = cx >= holeX ? 1 : -1;
-          const spinVal = side * 0.9;
+          const spinVal = side * 0.92;
           bag.x = Math.max(bag.size * 0.6, Math.min(state.layout.width - bag.size * 0.6, cx + side * state.layout.boardW * 0.24));
           launchBagAtTarget(bag, cx, cy, 'regular', 1.0, 1.0);
           const flightTime = (2 * bag.vz) / CONFIG.GRAVITY;
           bag.spin = spinVal;
-          bag.vx -= 0.5 * 145 * bag.spin * flightTime;
+          bag.vx -= 0.5 * CONFIG.HOOKER_AIR_SPIN_FORCE * bag.spin * flightTime;
           bag.vAngle = bag.spin * 28;
         } else if (myOverHole) {
           bag.aiType = 'bouncer';
@@ -2487,6 +2541,7 @@
       clearPendingTimers();
       state.mode = '1p';
       state.aiIndex = aiIdx;
+      state.boardFriction = 0.87; // Fixed medium board speed in 1P mode
       state.specialBagsLeft = 3;
       state.selectedBagType = 'regular';
       resizeCanvas();
@@ -2510,6 +2565,7 @@
       nameP2El.textContent = ai.name;
       tableStage.classList.remove('flipped');
       startOverlayEl.classList.remove('visible');
+      continueOverlayEl.classList.remove('visible');
       gameoverOverlayEl.classList.remove('visible');
       spawnActiveBag();
       startMusicTrack(ai.id, false);
@@ -2524,11 +2580,15 @@
       state.mode = 'local';
       state.scores = { 1: 0, 2: 0 };
       state.bagsLeft = { 1: CONFIG.BAGS_PER_PLAYER, 2: CONFIG.BAGS_PER_PLAYER };
+      state.specialBagsLeftByPlayer = { 1: 3, 2: 3 };
+      state.selectedBagTypeByPlayer = { 1: 'regular', 2: 'regular' };
       state.currentPlayer = 1;
       state.round = 1;
       state.roundScored = false;
       state.lastScorer = 1;
       state.bagsOnField = [];
+      state.slimeTrails = [];
+      state.pulseWaves = [];
       state.particles = [];
       state.floatingTexts = [];
       state.cancellationScoring = true;
@@ -2538,6 +2598,7 @@
       nameP2El.textContent = 'P2 Red';
       tableStage.classList.remove('flipped');
       startOverlayEl.classList.remove('visible');
+      setup2pOverlayEl.classList.remove('visible');
       gameoverOverlayEl.classList.remove('visible');
       spawnActiveBag();
       startMusicTrack('standard', true);
@@ -2570,7 +2631,32 @@
       return pts;
     }
 
+    function showContinueOverlay() {
+      state.phase = 'gameover';
+      state.lives = Math.max(0, state.lives - 1);
+      continueLivesRowEl.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const span = document.createElement('span');
+        span.textContent = i < state.lives ? '❤️' : '🖤';
+        continueLivesRowEl.appendChild(span);
+      }
+      if (state.lives > 0) {
+        continueTitleEl.textContent = 'Continue?';
+        continueSubtitleEl.textContent = `${state.lives} ${state.lives === 1 ? 'life' : 'lives'} remaining`;
+        continueYesBtn.style.display = 'block';
+      } else {
+        continueTitleEl.textContent = 'Game Over';
+        continueSubtitleEl.textContent = 'No lives remaining';
+        continueYesBtn.style.display = 'none';
+      }
+      continueOverlayEl.classList.add('visible');
+    }
+
     function showGameOver(winner) {
+      if (state.mode === '1p' && winner !== 1) {
+        showContinueOverlay();
+        return;
+      }
       state.phase = 'gameover';
       playVictoryFanfare();
       document.getElementById('final-p1').textContent = String(state.scores[1]);
@@ -2581,41 +2667,33 @@
 
       if (state.mode === '1p') {
         const ai = AI_OPPONENTS[state.aiIndex];
-        if (winner === 1) {
-          state.defeatedAIs[ai.id] = true;
-          const allDefeated = AI_OPPONENTS.every(op => state.defeatedAIs[op.id]);
-          if (allDefeated) {
-            badge.textContent = 'Champion!';
-            badge.style.background = '#f59e0b';
-            titleEl.textContent = 'You Win!';
-            subEl.textContent = 'All opponents defeated! Returning to menu...';
-            rematchBtn.textContent = 'Back to Menu';
-            setTimeout(() => {
-              if (state.phase === 'gameover' && state.mode === '1p') {
-                gameoverOverlayEl.classList.remove('visible');
-                startOverlayEl.classList.add('visible');
-                state.phase = 'menu';
-                startMusicTrack('menu', false);
-              }
-            }, 2600);
-          } else {
-            badge.textContent = 'Stage Clear!';
-            badge.style.background = '#10b981';
-            titleEl.textContent = `You Beat ${ai.name}!`;
-            subEl.textContent = 'Returning to Stage Select...';
-            rematchBtn.textContent = 'Stage Select';
-            setTimeout(() => {
-              if (state.phase === 'gameover' && state.mode === '1p') {
-                openSelectScreen();
-              }
-            }, 1800);
-          }
+        state.defeatedAIs[ai.id] = true;
+        const allDefeated = AI_OPPONENTS.every(op => state.defeatedAIs[op.id]);
+        if (allDefeated) {
+          badge.textContent = 'Champion!';
+          badge.style.background = '#f59e0b';
+          titleEl.textContent = 'You Win!';
+          subEl.textContent = 'All opponents defeated! Returning to menu...';
+          rematchBtn.textContent = 'Back to Menu';
+          setTimeout(() => {
+            if (state.phase === 'gameover' && state.mode === '1p') {
+              gameoverOverlayEl.classList.remove('visible');
+              startOverlayEl.classList.add('visible');
+              state.phase = 'menu';
+              startMusicTrack('menu', false);
+            }
+          }, 2600);
         } else {
-          badge.textContent = 'Defeat';
-          badge.style.background = ai.color === '#e2e8f0' ? '#475569' : ai.color;
-          titleEl.textContent = `${ai.name} Wins!`;
-          subEl.textContent = 'First to 11 (Cancellation ON)';
-          rematchBtn.textContent = `Retry vs ${ai.name}`;
+          badge.textContent = 'Stage Clear!';
+          badge.style.background = '#10b981';
+          titleEl.textContent = `You Beat ${ai.name}!`;
+          subEl.textContent = 'Returning to Stage Select...';
+          rematchBtn.textContent = 'Stage Select';
+          setTimeout(() => {
+            if (state.phase === 'gameover' && state.mode === '1p') {
+              openSelectScreen();
+            }
+          }, 1800);
         }
       } else {
         subEl.textContent = `First to ${state.targetScore} points`;
@@ -2786,19 +2864,24 @@
       bag.inAir = true;
 
       state.bagsOnField.forEach(b => {
-        if (b.aiType === 'magic' && b.player !== bag.player) {
-          b.magicTargetAlpha = 1.0;
-        } else if (b.aiType === 'magic' && b.player === bag.player && bag.aiType === 'magic') {
-          b.magicTargetAlpha = 0.0;
-        }
+        if (b.aiType === 'magic' && b.player !== bag.player) b.magicTargetAlpha = 1.0;
+        else if (b.aiType === 'magic' && b.player === bag.player && bag.aiType === 'magic') b.magicTargetAlpha = 0.0;
       });
       state.bagsOnField.push(bag);
       state.bagsLeft[state.currentPlayer] -= 1;
+
       if (state.mode === '1p' && state.currentPlayer === 1 && bag.aiType) {
         state.specialBagsLeft = Math.max(0, state.specialBagsLeft - 1);
         if (state.specialBagsLeft <= 0) state.selectedBagType = 'regular';
         updateSpecialBagButton();
+      } else if ((state.mode === 'local' || state.mode === 'online') && state.specialBagsEnabled2P && bag.aiType) {
+        state.specialBagsLeftByPlayer[state.currentPlayer] = Math.max(0, state.specialBagsLeftByPlayer[state.currentPlayer] - 1);
+        if (state.specialBagsLeftByPlayer[state.currentPlayer] <= 0) {
+          state.selectedBagTypeByPlayer[state.currentPlayer] = 'regular';
+        }
+        updateSpecialBagButton();
       }
+
       state.activeBag = null;
       state.phase = 'flying';
       state.settleTimer = 0;
@@ -2811,6 +2894,7 @@
           lastThrow: {
             playerId: state.online.playerId,
             team: bag.player,
+            aiType: bag.aiType || null,
             arch: bag.arch,
             x: bag.x,
             y: bag.y,
@@ -2890,16 +2974,31 @@
     });
 
     specialBagBtn.addEventListener('click', () => {
-      if (state.mode !== '1p' || state.specialBagsLeft <= 0) return;
       const unlocked = getUnlockedBagTypes();
       if (unlocked.length <= 1) return;
-      const idx = unlocked.indexOf(state.selectedBagType);
-      state.selectedBagType = unlocked[(idx + 1) % unlocked.length];
-      updateSpecialBagButton();
-      if (state.activeBag && state.phase === 'aiming' && state.currentPlayer === 1) {
-        const nextType = state.selectedBagType === 'regular' ? null : state.selectedBagType;
-        state.activeBag.aiType = nextType;
-        state.activeBag.size = nextType === 'blob' ? state.layout.bagSize * 1.10 : state.layout.bagSize;
+      if (state.mode === '1p') {
+        if (state.specialBagsLeft <= 0) return;
+        const idx = unlocked.indexOf(state.selectedBagType);
+        state.selectedBagType = unlocked[(idx + 1) % unlocked.length];
+        updateSpecialBagButton();
+        if (state.activeBag && state.phase === 'aiming' && state.currentPlayer === 1) {
+          const nextType = state.selectedBagType === 'regular' ? null : state.selectedBagType;
+          state.activeBag.aiType = nextType;
+          state.activeBag.size = nextType === 'blob' ? state.layout.bagSize * 1.10 : state.layout.bagSize;
+        }
+      } else if ((state.mode === 'local' || state.mode === 'online') && state.specialBagsEnabled2P) {
+        const p = state.currentPlayer;
+        if ((state.specialBagsLeftByPlayer[p] || 0) <= 0) return;
+        const cur = state.selectedBagTypeByPlayer[p] || 'regular';
+        const idx = unlocked.indexOf(cur);
+        const next = unlocked[(idx + 1) % unlocked.length];
+        state.selectedBagTypeByPlayer[p] = next;
+        updateSpecialBagButton();
+        if (state.activeBag && state.phase === 'aiming' && state.activeBag.player === p) {
+          const nextType = next === 'regular' ? null : next;
+          state.activeBag.aiType = nextType;
+          state.activeBag.size = nextType === 'blob' ? state.layout.bagSize * 1.10 : state.layout.bagSize;
+        }
       }
     });
 
@@ -2909,14 +3008,10 @@
       const fsEl = doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement;
       if (!fsEl) {
         const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
-        if (req) {
-          Promise.resolve(req.call(el)).catch(() => {});
-        }
+        if (req) Promise.resolve(req.call(el)).catch(() => {});
       } else {
         const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.mozCancelFullScreen || doc.msExitFullscreen;
-        if (exit) {
-          Promise.resolve(exit.call(doc)).catch(() => {});
-        }
+        if (exit) Promise.resolve(exit.call(doc)).catch(() => {});
       }
     }
 
@@ -2934,140 +3029,34 @@
 
     function getDroidSVG(id) {
       if (id === 'rocky') {
-        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <rect x="18" y="20" width="64" height="62" rx="14" fill="#6b7280" stroke="#1f2937" stroke-width="5"/>
-          <polygon points="18,34 32,12 50,24 68,12 82,34" fill="#9ca3af" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/>
-          <rect x="28" y="40" width="44" height="18" rx="6" fill="#111827"/>
-          <rect x="33" y="44" width="14" height="9" rx="3" fill="#f59e0b"/>
-          <rect x="53" y="44" width="14" height="9" rx="3" fill="#f59e0b"/>
-          <rect x="34" y="64" width="32" height="10" rx="4" fill="#374151" stroke="#1f2937" stroke-width="3"/>
-          <line x1="42" y1="64" x2="42" y2="74" stroke="#1f2937" stroke-width="2.5"/>
-          <line x1="50" y1="64" x2="50" y2="74" stroke="#1f2937" stroke-width="2.5"/>
-          <line x1="58" y1="64" x2="58" y2="74" stroke="#1f2937" stroke-width="2.5"/>
-        </svg>`;
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="18" y="20" width="64" height="62" rx="14" fill="#6b7280" stroke="#1f2937" stroke-width="5"/><polygon points="18,34 32,12 50,24 68,12 82,34" fill="#9ca3af" stroke="#1f2937" stroke-width="4" stroke-linejoin="round"/><rect x="28" y="40" width="44" height="18" rx="6" fill="#111827"/><rect x="33" y="44" width="14" height="9" rx="3" fill="#f59e0b"/><rect x="53" y="44" width="14" height="9" rx="3" fill="#f59e0b"/><rect x="34" y="64" width="32" height="10" rx="4" fill="#374151" stroke="#1f2937" stroke-width="3"/><line x1="42" y1="64" x2="42" y2="74" stroke="#1f2937" stroke-width="2.5"/><line x1="50" y1="64" x2="50" y2="74" stroke="#1f2937" stroke-width="2.5"/><line x1="58" y1="64" x2="58" y2="74" stroke="#1f2937" stroke-width="2.5"/></svg>`;
       }
       if (id === 'bouncer') {
-        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <circle cx="50" cy="52" r="32" fill="#ef4444" stroke="#7f1d1d" stroke-width="5"/>
-          <ellipse cx="38" cy="36" rx="11" ry="6" fill="rgba(255,255,255,0.55)" transform="rotate(-25 38 36)"/>
-          <path d="M18 52 Q50 38 82 52" fill="none" stroke="#991b1b" stroke-width="4"/>
-          <rect x="28" y="46" width="44" height="16" rx="8" fill="#111827"/>
-          <circle cx="40" cy="54" r="6" fill="#fde047"/>
-          <circle cx="60" cy="54" r="6" fill="#fde047"/>
-          <path d="M40 70 Q50 78 60 70" fill="none" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/>
-          <circle cx="50" cy="14" r="7" fill="#fca5a5" stroke="#7f1d1d" stroke-width="3"/>
-          <line x1="50" y1="21" x2="50" y2="28" stroke="#7f1d1d" stroke-width="4"/>
-        </svg>`;
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="52" r="32" fill="#ef4444" stroke="#7f1d1d" stroke-width="5"/><ellipse cx="38" cy="36" rx="11" ry="6" fill="rgba(255,255,255,0.55)" transform="rotate(-25 38 36)"/><path d="M18 52 Q50 38 82 52" fill="none" stroke="#991b1b" stroke-width="4"/><rect x="28" y="46" width="44" height="16" rx="8" fill="#111827"/><circle cx="40" cy="54" r="6" fill="#fde047"/><circle cx="60" cy="54" r="6" fill="#fde047"/><path d="M40 70 Q50 78 60 70" fill="none" stroke="#fef08a" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="14" r="7" fill="#fca5a5" stroke="#7f1d1d" stroke-width="3"/><line x1="50" y1="21" x2="50" y2="28" stroke="#7f1d1d" stroke-width="4"/></svg>`;
       }
       if (id === 'iceman') {
-        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <polygon points="50,8 80,26 84,68 50,88 16,68 20,26" fill="#38bdf8" stroke="#0c4a6e" stroke-width="5" stroke-linejoin="round"/>
-          <polygon points="50,8 66,22 50,36 34,22" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/>
-          <rect x="26" y="40" width="48" height="18" rx="9" fill="#0f172a"/>
-          <polygon points="32,45 46,45 42,54 34,54" fill="#67e8f9"/>
-          <polygon points="68,45 54,45 58,54 66,54" fill="#67e8f9"/>
-          <rect x="34" y="64" width="32" height="9" rx="4" fill="#bae6fd" stroke="#0c4a6e" stroke-width="3"/>
-          <polygon points="22,28 10,16 18,38" fill="#bae6fd" stroke="#0c4a6e" stroke-width="3"/>
-          <polygon points="78,28 90,16 82,38" fill="#bae6fd" stroke="#0c4a6e" stroke-width="3"/>
-        </svg>`;
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><polygon points="50,8 80,26 84,68 50,88 16,68 20,26" fill="#38bdf8" stroke="#0c4a6e" stroke-width="5" stroke-linejoin="round"/><polygon points="50,8 66,22 50,36 34,22" fill="#e0f2fe" stroke="#0284c7" stroke-width="3"/><rect x="26" y="40" width="48" height="18" rx="9" fill="#0f172a"/><polygon points="32,45 46,45 42,54 34,54" fill="#67e8f9"/><polygon points="68,45 54,45 58,54 66,54" fill="#67e8f9"/><rect x="34" y="64" width="32" height="9" rx="4" fill="#bae6fd" stroke="#0c4a6e" stroke-width="3"/><polygon points="22,28 10,16 18,38" fill="#bae6fd" stroke="#0c4a6e" stroke-width="3"/><polygon points="78,28 90,16 82,38" fill="#bae6fd" stroke="#0c4a6e" stroke-width="3"/></svg>`;
       }
       if (id === 'blob') {
-        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <path d="M22 68 Q16 34 36 22 Q50 12 66 24 Q86 36 78 68 Q76 84 62 82 Q50 90 38 82 Q24 84 22 68 Z" fill="#22c55e" stroke="#14532d" stroke-width="5"/>
-          <circle cx="34" cy="30" r="6" fill="#bbf7d0" opacity="0.7"/>
-          <circle cx="68" cy="34" r="4.5" fill="#bbf7d0" opacity="0.7"/>
-          <rect x="28" y="42" width="44" height="18" rx="9" fill="#052e16"/>
-          <circle cx="39" cy="51" r="6.5" fill="#a3e635"/>
-          <circle cx="61" cy="51" r="5" fill="#a3e635"/>
-          <circle cx="40" cy="50" r="2.2" fill="#052e16"/>
-          <circle cx="60" cy="50" r="1.8" fill="#052e16"/>
-          <path d="M36 68 Q43 74 50 68 Q57 74 64 68" fill="none" stroke="#dcfce7" stroke-width="4" stroke-linecap="round"/>
-        </svg>`;
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M22 68 Q16 34 36 22 Q50 12 66 24 Q86 36 78 68 Q76 84 62 82 Q50 90 38 82 Q24 84 22 68 Z" fill="#22c55e" stroke="#14532d" stroke-width="5"/><circle cx="34" cy="30" r="6" fill="#bbf7d0" opacity="0.7"/><circle cx="68" cy="34" r="4.5" fill="#bbf7d0" opacity="0.7"/><rect x="28" y="42" width="44" height="18" rx="9" fill="#052e16"/><circle cx="39" cy="51" r="6.5" fill="#a3e635"/><circle cx="61" cy="51" r="5" fill="#a3e635"/><circle cx="40" cy="50" r="2.2" fill="#052e16"/><circle cx="60" cy="50" r="1.8" fill="#052e16"/><path d="M36 68 Q43 74 50 68 Q57 74 64 68" fill="none" stroke="#dcfce7" stroke-width="4" stroke-linecap="round"/></svg>`;
       }
       if (id === 'slimmy') {
-        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <line x1="36" y1="30" x2="28" y2="12" stroke="#eab308" stroke-width="5" stroke-linecap="round"/>
-          <line x1="64" y1="30" x2="72" y2="12" stroke="#eab308" stroke-width="5" stroke-linecap="round"/>
-          <circle cx="28" cy="12" r="7" fill="#fef08a" stroke="#854d0e" stroke-width="3"/>
-          <circle cx="72" cy="12" r="7" fill="#fef08a" stroke="#854d0e" stroke-width="3"/>
-          <circle cx="28" cy="12" r="2.5" fill="#0f172a"/>
-          <circle cx="72" cy="12" r="2.5" fill="#0f172a"/>
-          <path d="M22 72 Q18 34 50 32 Q82 34 78 72 Q82 86 50 84 Q18 86 22 72 Z" fill="#eab308" stroke="#854d0e" stroke-width="5"/>
-          <circle cx="34" cy="48" r="5" fill="#fef9c3" opacity="0.7"/>
-          <circle cx="66" cy="54" r="4" fill="#fef9c3" opacity="0.7"/>
-          <rect x="30" y="54" width="40" height="14" rx="7" fill="#1e293b"/>
-          <path d="M36 61 Q50 66 64 61" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
-        </svg>`;
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><line x1="36" y1="30" x2="28" y2="12" stroke="#eab308" stroke-width="5" stroke-linecap="round"/><line x1="64" y1="30" x2="72" y2="12" stroke="#eab308" stroke-width="5" stroke-linecap="round"/><circle cx="28" cy="12" r="7" fill="#fef08a" stroke="#854d0e" stroke-width="3"/><circle cx="72" cy="12" r="7" fill="#fef08a" stroke="#854d0e" stroke-width="3"/><circle cx="28" cy="12" r="2.5" fill="#0f172a"/><circle cx="72" cy="12" r="2.5" fill="#0f172a"/><path d="M22 72 Q18 34 50 32 Q82 34 78 72 Q82 86 50 84 Q18 86 22 72 Z" fill="#eab308" stroke="#854d0e" stroke-width="5"/><circle cx="34" cy="48" r="5" fill="#fef9c3" opacity="0.7"/><circle cx="66" cy="54" r="4" fill="#fef9c3" opacity="0.7"/><rect x="30" y="54" width="40" height="14" rx="7" fill="#1e293b"/><path d="M36 61 Q50 66 64 61" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/></svg>`;
       }
       if (id === 'magic') {
-        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <rect x="26" y="10" width="48" height="24" rx="4" fill="#1e1b4b" stroke="#e2e8f0" stroke-width="3.5"/>
-          <rect x="26" y="26" width="48" height="6" fill="#a855f7"/>
-          <rect x="16" y="32" width="68" height="7" rx="3.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="3"/>
-          <rect x="24" y="39" width="52" height="44" rx="12" fill="#4c1d95" stroke="#e2e8f0" stroke-width="4"/>
-          <rect x="30" y="48" width="40" height="16" rx="6" fill="#090d16"/>
-          <polygon points="36,56 41,51 46,56 41,61" fill="#e9d5ff"/>
-          <polygon points="54,56 59,51 64,56 59,61" fill="#e9d5ff"/>
-          <path d="M38 72 Q50 79 62 72" fill="none" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
-          <circle cx="80" cy="22" r="3" fill="#f8fafc"/>
-          <circle cx="18" cy="20" r="2.5" fill="#e9d5ff"/>
-        </svg>`;
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="26" y="10" width="48" height="24" rx="4" fill="#1e1b4b" stroke="#e2e8f0" stroke-width="3.5"/><rect x="26" y="26" width="48" height="6" fill="#a855f7"/><rect x="16" y="32" width="68" height="7" rx="3.5" fill="#0f172a" stroke="#cbd5e1" stroke-width="3"/><rect x="24" y="39" width="52" height="44" rx="12" fill="#4c1d95" stroke="#e2e8f0" stroke-width="4"/><rect x="30" y="48" width="40" height="16" rx="6" fill="#090d16"/><polygon points="36,56 41,51 46,56 41,61" fill="#e9d5ff"/><polygon points="54,56 59,51 64,56 59,61" fill="#e9d5ff"/><path d="M38 72 Q50 79 62 72" fill="none" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/><circle cx="80" cy="22" r="3" fill="#f8fafc"/><circle cx="18" cy="20" r="2.5" fill="#e9d5ff"/></svg>`;
       }
       if (id === 'gravitron') {
-        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <path d="M26 30 V16 H36 V30 M64 30 V16 H74 V30" fill="none" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/>
-          <rect x="23" y="12" width="16" height="6" rx="2" fill="#d1d5db" stroke="#111827" stroke-width="2"/>
-          <rect x="61" y="12" width="16" height="6" rx="2" fill="#d1d5db" stroke="#111827" stroke-width="2"/>
-          <rect x="20" y="28" width="60" height="54" rx="10" fill="#4b5563" stroke="#111827" stroke-width="5"/>
-          <rect x="28" y="40" width="44" height="18" rx="4" fill="#111827"/>
-          <circle cx="40" cy="49" r="5" fill="#ef4444"/>
-          <circle cx="60" cy="49" r="5" fill="#ef4444"/>
-          <rect x="34" y="64" width="32" height="10" rx="3" fill="#1f2937" stroke="#dc2626" stroke-width="2.5"/>
-          <line x1="42" y1="64" x2="42" y2="74" stroke="#9ca3af" stroke-width="2"/>
-          <line x1="50" y1="64" x2="50" y2="74" stroke="#9ca3af" stroke-width="2"/>
-          <line x1="58" y1="64" x2="58" y2="74" stroke="#9ca3af" stroke-width="2"/>
-        </svg>`;
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M26 30 V16 H36 V30 M64 30 V16 H74 V30" fill="none" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><rect x="23" y="12" width="16" height="6" rx="2" fill="#d1d5db" stroke="#111827" stroke-width="2"/><rect x="61" y="12" width="16" height="6" rx="2" fill="#d1d5db" stroke="#111827" stroke-width="2"/><rect x="20" y="28" width="60" height="54" rx="10" fill="#4b5563" stroke="#111827" stroke-width="5"/><rect x="28" y="40" width="44" height="18" rx="4" fill="#111827"/><circle cx="40" cy="49" r="5" fill="#ef4444"/><circle cx="60" cy="49" r="5" fill="#ef4444"/><rect x="34" y="64" width="32" height="10" rx="3" fill="#1f2937" stroke="#dc2626" stroke-width="2.5"/><line x1="42" y1="64" x2="42" y2="74" stroke="#9ca3af" stroke-width="2"/><line x1="50" y1="64" x2="50" y2="74" stroke="#9ca3af" stroke-width="2"/><line x1="58" y1="64" x2="58" y2="74" stroke="#9ca3af" stroke-width="2"/></svg>`;
       }
       if (id === 'hooker') {
-        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <path d="M22 44 Q18 18 50 18 Q82 18 78 44 L82 68 Q82 82 50 82 Q18 82 18 68 Z" fill="#fbcfe8" stroke="#831843" stroke-width="4.5"/>
-          <path d="M24 38 Q36 22 50 24 Q64 22 76 38 Q62 32 50 34 Q38 32 24 38 Z" fill="#ec4899" stroke="#831843" stroke-width="2.5"/>
-          <rect x="26" y="42" width="48" height="19" rx="9" fill="#1e1b4b"/>
-          <circle cx="39" cy="52" r="5.5" fill="#f472b6"/>
-          <circle cx="61" cy="52" r="5.5" fill="#f472b6"/>
-          <path d="M33 48 L29 42 M37 46 L36 40 M42 46 L43 40" stroke="#fdf2f8" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M58 46 L57 40 M63 46 L64 40 M67 48 L71 42" stroke="#fdf2f8" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M38 69 Q44 74 50 70 Q56 74 62 69 Q56 77 50 77 Q44 77 38 69 Z" fill="#e11d48" stroke="#881337" stroke-width="2"/>
-        </svg>`;
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M22 44 Q18 18 50 18 Q82 18 78 44 L82 68 Q82 82 50 82 Q18 82 18 68 Z" fill="#fbcfe8" stroke="#831843" stroke-width="4.5"/><path d="M24 38 Q36 22 50 24 Q64 22 76 38 Q62 32 50 34 Q38 32 24 38 Z" fill="#ec4899" stroke="#831843" stroke-width="2.5"/><rect x="26" y="42" width="48" height="19" rx="9" fill="#1e1b4b"/><circle cx="39" cy="52" r="5.5" fill="#f472b6"/><circle cx="61" cy="52" r="5.5" fill="#f472b6"/><path d="M33 48 L29 42 M37 46 L36 40 M42 46 L43 40" stroke="#fdf2f8" stroke-width="2.5" stroke-linecap="round"/><path d="M58 46 L57 40 M63 46 L64 40 M67 48 L71 42" stroke="#fdf2f8" stroke-width="2.5" stroke-linecap="round"/><path d="M38 69 Q44 74 50 70 Q56 74 62 69 Q56 77 50 77 Q44 77 38 69 Z" fill="#e11d48" stroke="#881337" stroke-width="2"/></svg>`;
       }
       if (id === 'bossx') {
-        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <line x1="12" y1="12" x2="88" y2="88" stroke="#dc2626" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
-          <line x1="88" y1="12" x2="12" y2="88" stroke="#dc2626" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
-          <polygon points="10,92 22,38 50,58 78,38 90,92" fill="#111827" stroke="#991b1b" stroke-width="3.5"/>
-          <path d="M26 42 L26 24 Q50 10 74 24 L74 42 Q74 74 50 78 Q26 74 26 42 Z" fill="#d1d5db" stroke="#1f2937" stroke-width="4"/>
-          <path d="M26 30 Q38 14 50 26 Q62 14 74 30 L74 22 Q50 8 26 22 Z" fill="#111827"/>
-          <rect x="30" y="40" width="40" height="16" rx="4" fill="#111827"/>
-          <circle cx="40" cy="48" r="4.5" fill="#ef4444"/>
-          <circle cx="60" cy="48" r="4.5" fill="#ef4444"/>
-          <polygon points="40,62 44,71 48,62" fill="#f9fafb"/>
-          <polygon points="52,62 56,71 60,62" fill="#f9fafb"/>
-        </svg>`;
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><line x1="12" y1="12" x2="88" y2="88" stroke="#dc2626" stroke-width="10" stroke-linecap="round" opacity="0.55"/><line x1="88" y1="12" x2="12" y2="88" stroke="#dc2626" stroke-width="10" stroke-linecap="round" opacity="0.55"/><polygon points="10,92 22,38 50,58 78,38 90,92" fill="#111827" stroke="#991b1b" stroke-width="3.5"/><path d="M26 42 L26 24 Q50 10 74 24 L74 42 Q74 74 50 78 Q26 74 26 42 Z" fill="#d1d5db" stroke="#1f2937" stroke-width="4"/><path d="M26 30 Q38 14 50 26 Q62 14 74 30 L74 22 Q50 8 26 22 Z" fill="#111827"/><rect x="30" y="40" width="40" height="16" rx="4" fill="#111827"/><circle cx="40" cy="48" r="4.5" fill="#ef4444"/><circle cx="60" cy="48" r="4.5" fill="#ef4444"/><polygon points="40,62 44,71 48,62" fill="#f9fafb"/><polygon points="52,62 56,71 60,62" fill="#f9fafb"/></svg>`;
       }
       if (id === 'phaser') {
-        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-          <g opacity="0.62">
-            <rect x="20" y="22" width="60" height="58" rx="14" fill="rgba(241,245,249,0.5)" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="8,4"/>
-            <line x1="50" y1="22" x2="50" y2="10" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="50" cy="10" r="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
-            <rect x="28" y="38" width="44" height="18" rx="6" fill="rgba(15,23,42,0.55)" stroke="#94a3b8" stroke-width="2"/>
-            <circle cx="40" cy="47" r="5" fill="#ffffff"/>
-            <circle cx="60" cy="47" r="5" fill="#ffffff"/>
-            <rect x="34" y="62" width="32" height="9" rx="4" fill="rgba(203,213,225,0.45)" stroke="#cbd5e1" stroke-width="2"/>
-            <line x1="12" y1="36" x2="20" y2="36" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
-            <line x1="80" y1="36" x2="88" y2="36" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/>
-          </g>
-        </svg>`;
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><g opacity="0.62"><rect x="20" y="22" width="60" height="58" rx="14" fill="rgba(241,245,249,0.5)" stroke="#cbd5e1" stroke-width="4" stroke-dasharray="8,4"/><line x1="50" y1="22" x2="50" y2="10" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="10" r="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><rect x="28" y="38" width="44" height="18" rx="6" fill="rgba(15,23,42,0.55)" stroke="#94a3b8" stroke-width="2"/><circle cx="40" cy="47" r="5" fill="#ffffff"/><circle cx="60" cy="47" r="5" fill="#ffffff"/><rect x="34" y="62" width="32" height="9" rx="4" fill="rgba(203,213,225,0.45)" stroke="#cbd5e1" stroke-width="2"/><line x1="12" y1="36" x2="20" y2="36" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/><line x1="80" y1="36" x2="88" y2="36" stroke="#cbd5e1" stroke-width="3" stroke-linecap="round"/></g></svg>`;
       }
       return '';
     }
@@ -3081,8 +3070,6 @@
         : `Choose Your Opponent • ${defeatedCount}/${regularAIs.length} Cleared`;
       mmxGridEl.innerHTML = '';
 
-      // 3x3 layout: Blob in the middle, Phaser in the bottom right;
-      // once all 9 regular opponents are defeated, the middle square changes to Boss X
       const slots = [0, 1, 4, 2, 'center', 5, 6, 7, 9];
       slots.forEach((slot) => {
         const cell = document.createElement('button');
@@ -3094,43 +3081,22 @@
             const boss = AI_OPPONENTS[bossIdx];
             cell.innerHTML = `${getDroidSVG('bossx')}<div class="mmx-name" style="color:#f87171;">${boss.name}</div>`;
             cell.style.borderColor = '#ef4444';
-            if (state.defeatedAIs['bossx']) {
-              cell.classList.add('defeated');
-              cell.disabled = true;
-            } else {
-              cell.addEventListener('click', () => {
-                selectOverlayEl.classList.remove('visible');
-                start1PGame(bossIdx);
-              });
-            }
+            if (state.defeatedAIs['bossx']) { cell.classList.add('defeated'); cell.disabled = true; }
+            else cell.addEventListener('click', () => { selectOverlayEl.classList.remove('visible'); start1PGame(bossIdx); });
           } else {
             const blobIdx = AI_OPPONENTS.findIndex(ai => ai.id === 'blob');
             const blob = AI_OPPONENTS[blobIdx];
             const isDefeated = !!state.defeatedAIs[blob.id];
             cell.innerHTML = `${getDroidSVG(blob.id)}<div class="mmx-name">${blob.name}</div>`;
-            if (isDefeated) {
-              cell.classList.add('defeated');
-              cell.disabled = true;
-            } else {
-              cell.addEventListener('click', () => {
-                selectOverlayEl.classList.remove('visible');
-                start1PGame(blobIdx);
-              });
-            }
+            if (isDefeated) { cell.classList.add('defeated'); cell.disabled = true; }
+            else cell.addEventListener('click', () => { selectOverlayEl.classList.remove('visible'); start1PGame(blobIdx); });
           }
         } else {
           const ai = AI_OPPONENTS[slot];
           const isDefeated = !!state.defeatedAIs[ai.id];
           cell.innerHTML = `${getDroidSVG(ai.id)}<div class="mmx-name">${ai.name}</div>`;
-          if (isDefeated) {
-            cell.classList.add('defeated');
-            cell.disabled = true;
-          } else {
-            cell.addEventListener('click', () => {
-              selectOverlayEl.classList.remove('visible');
-              start1PGame(slot);
-            });
-          }
+          if (isDefeated) { cell.classList.add('defeated'); cell.disabled = true; }
+          else cell.addEventListener('click', () => { selectOverlayEl.classList.remove('visible'); start1PGame(slot); });
         }
         mmxGridEl.appendChild(cell);
       });
@@ -3139,22 +3105,98 @@
     function openSelectScreen() {
       ensureAudio();
       startOverlayEl.classList.remove('visible');
+      diffOverlayEl.classList.remove('visible');
       gameoverOverlayEl.classList.remove('visible');
+      continueOverlayEl.classList.remove('visible');
       renderSelectGrid();
       selectOverlayEl.classList.add('visible');
       startMusicTrack('menu', false);
     }
 
+    // Main Menu navigation
     start1pBtn.addEventListener('click', () => {
+      startOverlayEl.classList.remove('visible');
+      diffOverlayEl.classList.add('visible');
+    });
+    diffContinueBtn.addEventListener('click', () => {
       state.defeatedAIs = {};
+      state.lives = 3;
+      state.boardFriction = 0.87;
       openSelectScreen();
     });
+    diffBackBtn.addEventListener('click', () => {
+      diffOverlayEl.classList.remove('visible');
+      startOverlayEl.classList.add('visible');
+    });
+
+    startBtn.addEventListener('click', () => {
+      startOverlayEl.classList.remove('visible');
+      setup2pOverlayEl.classList.add('visible');
+    });
+    setup2pBackBtn.addEventListener('click', () => {
+      setup2pOverlayEl.classList.remove('visible');
+      startOverlayEl.classList.add('visible');
+    });
+    start2pGoBtn.addEventListener('click', startLocalGame);
+
+    toggleSpecial2p.addEventListener('change', () => {
+      state.specialBagsEnabled2P = !!toggleSpecial2p.checked;
+      openSpecialBagsBtn.style.display = state.specialBagsEnabled2P ? 'block' : 'none';
+      if (toggleSpecialOnline.checked !== state.specialBagsEnabled2P) {
+        toggleSpecialOnline.checked = state.specialBagsEnabled2P;
+        openSpecialOnlineBtn.style.display = state.specialBagsEnabled2P ? 'block' : 'none';
+      }
+    });
+    toggleSpecialOnline.addEventListener('change', () => {
+      state.specialBagsEnabled2P = !!toggleSpecialOnline.checked;
+      openSpecialOnlineBtn.style.display = state.specialBagsEnabled2P ? 'block' : 'none';
+      if (toggleSpecial2p.checked !== state.specialBagsEnabled2P) {
+        toggleSpecial2p.checked = state.specialBagsEnabled2P;
+        openSpecialBagsBtn.style.display = state.specialBagsEnabled2P ? 'block' : 'none';
+      }
+    });
+
+    openSpecialBagsBtn.addEventListener('click', () => {
+      state.specialBagsReturnOverlay = setup2pOverlayEl;
+      setup2pOverlayEl.classList.remove('visible');
+      renderSpecialBagsGrid();
+      specialBagsOverlayEl.classList.add('visible');
+    });
+    openSpecialOnlineBtn.addEventListener('click', () => {
+      state.specialBagsReturnOverlay = lobbyOverlayEl;
+      lobbyOverlayEl.classList.remove('visible');
+      renderSpecialBagsGrid();
+      specialBagsOverlayEl.classList.add('visible');
+    });
+    specialToggleAllBtn.addEventListener('click', () => {
+      const allOn = ALL_SPECIAL_BAG_IDS.every(id => state.enabledSpecialBags[id]);
+      const nextVal = !allOn;
+      ALL_SPECIAL_BAG_IDS.forEach(id => { state.enabledSpecialBags[id] = nextVal; });
+      renderSpecialBagsGrid();
+    });
+    specialBagsDoneBtn.addEventListener('click', () => {
+      specialBagsOverlayEl.classList.remove('visible');
+      if (state.specialBagsReturnOverlay) state.specialBagsReturnOverlay.classList.add('visible');
+      else setup2pOverlayEl.classList.add('visible');
+    });
+
+    continueYesBtn.addEventListener('click', () => {
+      continueOverlayEl.classList.remove('visible');
+      start1PGame(state.aiIndex);
+    });
+    continueNoBtn.addEventListener('click', () => {
+      continueOverlayEl.classList.remove('visible');
+      startOverlayEl.classList.add('visible');
+      state.phase = 'menu';
+      startMusicTrack('menu', false);
+    });
+
     selectBackBtn.addEventListener('click', () => {
       selectOverlayEl.classList.remove('visible');
       startOverlayEl.classList.add('visible');
       state.phase = 'menu';
     });
-    startBtn.addEventListener('click', startLocalGame);
+
     rematchBtn.addEventListener('click', () => {
       if (state.mode === 'online' && state.online.isHost) hostStartOnlineGame();
       else if (state.mode === '1p') {
@@ -3165,13 +3207,9 @@
           startOverlayEl.classList.add('visible');
           state.phase = 'menu';
           startMusicTrack('menu', false);
-        } else if (playerWon) {
-          openSelectScreen();
-        } else {
-          start1PGame(state.aiIndex);
-        }
-      }
-      else startLocalGame();
+        } else if (playerWon) openSelectScreen();
+        else start1PGame(state.aiIndex);
+      } else startLocalGame();
     });
     menuBtn.addEventListener('click', () => {
       clearPendingTimers();
@@ -3187,6 +3225,9 @@
       lobbyTitleEl.textContent = 'Host Online Game';
       lobbyConnectBtn.textContent = 'Create Room';
       joinCodeWrap.style.display = 'none';
+      lobbyHostSpecialWrap.style.display = 'block';
+      toggleSpecialOnline.checked = state.specialBagsEnabled2P;
+      openSpecialOnlineBtn.style.display = state.specialBagsEnabled2P ? 'block' : 'none';
       lobbySetupEl.style.display = 'block';
       lobbyRoomEl.style.display = 'none';
       lobbyStatusEl.textContent = '';
@@ -3201,6 +3242,7 @@
       lobbyTitleEl.textContent = 'Join Online Game';
       lobbyConnectBtn.textContent = 'Join Room';
       joinCodeWrap.style.display = 'block';
+      lobbyHostSpecialWrap.style.display = 'none';
       lobbySetupEl.style.display = 'block';
       lobbyRoomEl.style.display = 'none';
       lobbyStatusEl.textContent = '';
@@ -3242,6 +3284,7 @@
       }
     });
     customTargetInput.addEventListener('blur', (e) => setTargetScore(e.target.value));
+
     function openPauseMenu() {
       if (state.phase === 'menu' || state.phase === 'gameover') return;
       state.paused = true;
@@ -3304,37 +3347,26 @@
           const dist = Math.hypot(dx, dy);
           const minDist = (a.size + b.size) * 0.44;
           if (dist > 0.001 && dist < minDist) {
-            // Phaser special power: pass through the FIRST bag contacted without affecting either bag
             const aPhasing = a.aiType === 'phaser' && (a.phasedBag === null || a.phasedBag === b);
             const bPhasing = b.aiType === 'phaser' && (b.phasedBag === null || b.phasedBag === a);
             if (aPhasing && !a.phaseUsed) {
-              a.phasedBag = b;
-              a.phaseUsed = true;
+              a.phasedBag = b; a.phaseUsed = true;
               addFloatingText('PHASE!', a.x, a.y - 18, '#e2e8f0');
               burstParticles(a.x, a.y, '#f8fafc', 8);
               continue;
             }
-            if (a.aiType === 'phaser' && a.phasedBag === b) {
-              continue;
-            }
+            if (a.aiType === 'phaser' && a.phasedBag === b) continue;
             if (bPhasing && !b.phaseUsed) {
-              b.phasedBag = a;
-              b.phaseUsed = true;
+              b.phasedBag = a; b.phaseUsed = true;
               addFloatingText('PHASE!', b.x, b.y - 18, '#e2e8f0');
               burstParticles(b.x, b.y, '#f8fafc', 8);
               continue;
             }
-            if (b.aiType === 'phaser' && b.phasedBag === a) {
-              continue;
-            }
+            if (b.aiType === 'phaser' && b.phasedBag === a) continue;
 
             const aCoveringHole = isOverhangingHole(a);
             const bCoveringHole = isOverhangingHole(b);
 
-            // Blob stickiness:
-            // - Blob is NOT sticky on any side that hangs over the hole
-            // - Blob IS movable by small amounts
-            // - High force contact still sticks, AND both bags move some
             if ((a.aiType === 'blob' && b.player !== a.player) || (b.aiType === 'blob' && a.player !== b.player)) {
               const blobBag = a.aiType === 'blob' ? a : b;
               const enemyBag = a.aiType === 'blob' ? b : a;
@@ -3346,7 +3378,6 @@
               if (!blobOverHole && !enemyOverHole) {
                 const overlap = (minDist - dist) * 0.5;
                 if (relSpeed >= CONFIG.BLOB_STICK_FORCE) {
-                  // High-force impact: stick together, but move both bags some in impact direction
                   const avgVx = (enemyBag.vx * 0.8 + blobBag.vx * 0.2) * CONFIG.BLOB_MOVE_SCALE;
                   const avgVy = (enemyBag.vy * 0.8 + blobBag.vy * 0.2) * CONFIG.BLOB_MOVE_SCALE;
                   if (!enemyBag.isStuck) {
@@ -3355,17 +3386,13 @@
                     addFloatingText('STUCK!', enemyBag.x, enemyBag.y - 20, '#4ade80');
                     burstParticles(enemyBag.x, enemyBag.y, '#22c55e', 10);
                   }
-                  blobBag.vx = avgVx;
-                  blobBag.vy = avgVy;
-                  enemyBag.vx = avgVx;
-                  enemyBag.vy = avgVy;
-                  // Slight separation so they don't collapse to the same point
+                  blobBag.vx = avgVx; blobBag.vy = avgVy;
+                  enemyBag.vx = avgVx; enemyBag.vy = avgVy;
                   a.x -= nx * overlap * 0.35; a.y -= ny * overlap * 0.35;
                   b.x += nx * overlap * 0.35; b.y += ny * overlap * 0.35;
                   playBagBump();
                   continue;
                 } else {
-                  // Light contact: stick with very tiny nudge
                   if (!enemyBag.isStuck) {
                     enemyBag.isStuck = true;
                     enemyBag.stuckTo = blobBag;
@@ -3379,13 +3406,11 @@
                   continue;
                 }
               } else if (enemyBag.isStuck) {
-                // Overhanging hole releases stickiness so bags can fall in
                 enemyBag.isStuck = false;
                 enemyBag.stuckTo = null;
               }
             }
 
-            // Already stuck bags can still move slightly when bumped if not overhanging hole
             if ((a.isStuck && !aCoveringHole) || (b.isStuck && !bCoveringHole)) {
               const nx = dx / dist, ny = dy / dist;
               const mover = a.isStuck ? b : a;
@@ -3406,7 +3431,6 @@
 
             const aImmovable = a.aiType === 'rocky';
             const bImmovable = b.aiType === 'rocky';
-
             const nx = dx / dist, ny = dy / dist, overlap = (minDist - dist) * 0.5;
             const aMoveFactor = a.aiType === 'blob' ? CONFIG.BLOB_MOVE_SCALE : 1.0;
             const bMoveFactor = b.aiType === 'blob' ? CONFIG.BLOB_MOVE_SCALE : 1.0;
@@ -3419,7 +3443,6 @@
               b.x += nx * overlap * 2 * bMoveFactor; b.y += ny * overlap * 2 * bMoveFactor;
             }
 
-            // Bouncer-to-bouncer
             if (a.aiType === 'bouncer' && b.aiType === 'bouncer') {
               const sepSpeed = 288;
               a.vx = -nx * sepSpeed; a.vy = -ny * sepSpeed;
@@ -3429,7 +3452,6 @@
               playBagBump();
               continue;
             }
-            // Bouncer repel
             if ((a.aiType === 'bouncer' && b.aiType !== 'bouncer') || (b.aiType === 'bouncer' && a.aiType !== 'bouncer')) {
               const target = a.aiType === 'bouncer' ? b : a;
               const dir = a.aiType === 'bouncer' ? 1 : -1;
@@ -3458,14 +3480,12 @@
               const prevBagScale = 0.97;
               if (!aImmovable) {
                 const aRecv = (a.aiType === 'iceman' ? 0.90 : 1.0) * (a.aiType === 'phaser' ? CONFIG.PHASER_RECV_MULT : 1.0) * (a.aiType === 'blob' ? CONFIG.BLOB_MOVE_SCALE : 1.0);
-                const aIncoming = aSpd > bSpd;
-                const aCarry = aIncoming ? 0.85 : prevBagScale;
+                const aCarry = (aSpd > bSpd) ? 0.85 : prevBagScale;
                 a.vx -= imp * nx * aRecv * aCarry; a.vy -= imp * ny * aRecv * aCarry;
               }
               if (!bImmovable) {
                 const bRecv = (b.aiType === 'iceman' ? 0.90 : 1.0) * (b.aiType === 'phaser' ? CONFIG.PHASER_RECV_MULT : 1.0) * (b.aiType === 'blob' ? CONFIG.BLOB_MOVE_SCALE : 1.0);
-                const bIncoming = bSpd > aSpd;
-                const bCarry = bIncoming ? 0.85 : prevBagScale;
+                const bCarry = (bSpd > aSpd) ? 0.85 : prevBagScale;
                 b.vx += imp * nx * bRecv * bCarry; b.vy += imp * ny * bRecv * bCarry;
               }
               if (Math.abs(rel) > 35) playBagBump();
@@ -3508,15 +3528,15 @@
           bag.vy *= CONFIG.AIR_DRAG;
           if (bag.aiType === 'hooker' && state.currentPlayer === bag.player) {
             if (Math.abs(bag.spin || 0) < 0.25) {
-              bag.spin = (bag.x <= holeX ? 1 : -1) * 0.75;
+              bag.spin = (bag.x <= holeX ? 1 : -1) * 0.90;
             }
-            bag.vAngle = (bag.spin || 0) * 20;
-            bag.vx += (bag.spin || 0) * 110 * dt;
+            bag.vAngle = (bag.spin || 0) * 28;
+            bag.vx += (bag.spin || 0) * CONFIG.HOOKER_AIR_SPIN_FORCE * dt;
             const hdx = holeX - bag.x;
             const hdy = holeY - bag.y;
             const hdist = Math.hypot(hdx, hdy) || 1;
-            bag.vx += (hdx / hdist) * 55 * dt;
-            bag.vy += (hdy / hdist) * 55 * dt;
+            bag.vx += (hdx / hdist) * CONFIG.HOOKER_AIR_HOLE_PULL * dt;
+            bag.vy += (hdy / hdist) * CONFIG.HOOKER_AIR_HOLE_PULL * dt;
           }
           if ((bag.aiType === 'magic' || bag.hasMagicPower) && bag.vz < 0) {
             bag.magicTargetAlpha = 0.0;
@@ -3547,8 +3567,7 @@
                   const other = state.bagsOnField[k];
                   if (other === bag || other.inAir || other.inHole || other.player === bag.player) continue;
                   const dOtherHole = Math.hypot(other.x - holeX, other.y - holeY);
-                  const otherR = other.size * 0.5;
-                  const overhangRatio = Math.max(0, Math.min(1, (holeR + otherR - dOtherHole) / other.size));
+                  const overhangRatio = Math.max(0, Math.min(1, (holeR + other.size * 0.5 - dOtherHole) / other.size));
                   if (overhangRatio >= 0.20 && Math.random() < 0.92) {
                     other.inHole = true;
                     other.vx = 0; other.vy = 0; other.vAngle = 0;
@@ -3562,15 +3581,12 @@
                 bag.inAir = true;
                 bag.z = 1;
                 bag.vz = 230;
-                bag.vx *= 0.45;
-                bag.vy *= 0.45;
+                bag.vx *= 0.45; bag.vy *= 0.45;
                 bag.vAngle *= 0.8;
                 playBagBump();
                 burstParticles(bag.x, bag.y, '#fca5a5', 8);
               } else if (bag.aiType === 'rocky' || bag.aiType === 'blob') {
-                bag.vx = 0;
-                bag.vy = 0;
-                bag.vAngle = 0;
+                bag.vx = 0; bag.vy = 0; bag.vAngle = 0;
               } else {
                 const iceSlideBoost = bag.aiType === 'iceman' ? 1.25 : 1.0;
                 const lowSlideMult = bag.arch === 'low' ? 1.1856 : 1.0;
@@ -3581,10 +3597,12 @@
                   const hdx = holeX - bag.x;
                   const hdy = holeY - bag.y;
                   const hdist = Math.hypot(hdx, hdy) || 1;
-                  bag.vx += (hdx / hdist) * 32;
-                  bag.vy += (hdy / hdist) * 32;
+                  bag.vx += (hdx / hdist) * CONFIG.HOOKER_LAND_KICK;
+                  bag.vy += (hdy / hdist) * CONFIG.HOOKER_LAND_KICK;
+                  bag.vx += (bag.spin || 0) * Math.min(145, 55 + landSpeed * 0.20);
+                } else {
+                  bag.vx += (bag.spin || 0) * Math.min(95, 35 + landSpeed * 0.12);
                 }
-                bag.vx += (bag.spin || 0) * Math.min(95, 35 + landSpeed * 0.12);
                 bag.vAngle *= Math.max(0.2, meta.landKeep * 0.7);
               }
               burstParticles(bag.x, bag.y, '#e7d2b5', 6);
@@ -3624,8 +3642,7 @@
                 const minThreshold = bag.aiType === 'bouncer' ? 0.42 : 0.30;
                 if (distOther < (bag.size + other.size) * 0.58) {
                   const distOtherHole = Math.hypot(other.x - holeX, other.y - holeY);
-                  const otherRadius = other.size * 0.5;
-                  const overhangRatio = Math.max(0, Math.min(1, (holeR + otherRadius - distOtherHole) / (other.size)));
+                  const overhangRatio = Math.max(0, Math.min(1, (holeR + other.size * 0.5 - distOtherHole) / (other.size)));
                   if (overhangRatio >= minThreshold) {
                     const pullChance = bag.aiType === 'bouncer'
                       ? 0.45
@@ -3633,10 +3650,8 @@
                     if (Math.random() < pullChance) {
                       pulledBothIn = true;
                       [other, bag].forEach((b) => {
-                        b.inHole = true;
-                        b.vx = 0; b.vy = 0; b.vAngle = 0;
-                        b.x = holeX; b.y = holeY;
-                        b.scored = true;
+                        b.inHole = true; b.vx = 0; b.vy = 0; b.vAngle = 0;
+                        b.x = holeX; b.y = holeY; b.scored = true;
                       });
                       playHoleScore();
                       const isSameColor = other.player === bag.player;
@@ -3670,8 +3685,7 @@
               const pad = bag.size * 0.52;
               bag.x = Math.max(boardX + pad, Math.min(boardX + boardW - pad, bag.x));
               bag.y = Math.max(boardY + pad, Math.min(boardY + boardH - pad, bag.y));
-              bag.vx *= -0.25;
-              bag.vy *= -0.25;
+              bag.vx *= -0.25; bag.vy *= -0.25;
               bag.onBoard = true;
               playWoodThud(0.45);
             } else {
@@ -3728,10 +3742,7 @@
           }
           if (bag.isTumbling) {
             bag.tumbleTimer -= dt;
-            if (bag.tumbleTimer <= 0) {
-              bag.isTumbling = false;
-              bag.tumbleTimer = 0;
-            }
+            if (bag.tumbleTimer <= 0) { bag.isTumbling = false; bag.tumbleTimer = 0; }
           }
 
           if (distHole < holeR * CONFIG.HOLE_DROP_RATIO) {
@@ -3739,8 +3750,7 @@
             if (!bag.holeTumbleChecked && slideSpeed >= CONFIG.HIGH_SLIDE_HOLE_SPEED) {
               bag.holeTumbleChecked = true;
               if (Math.random() < CONFIG.HOLE_TUMBLE_CHANCE) {
-                bag.vx *= 1.01;
-                bag.vy *= 1.02;
+                bag.vx *= 1.01; bag.vy *= 1.02;
                 bag.vAngle += (Math.random() < 0.5 ? -1 : 1) * 14;
                 triggerBagTumble(bag, 'SKIP!');
               } else {
@@ -3822,17 +3832,13 @@
         g.addColorStop(0, '#44403c'); g.addColorStop(0.55, '#292524'); g.addColorStop(1, '#1c1917');
         ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
         ctx.fillStyle = 'rgba(168,162,158,0.08)';
-        for (let i = 0; i < 9; i++) {
-          ctx.fillRect((i * 73) % width, (i * 119) % height, 68, 42);
-        }
+        for (let i = 0; i < 9; i++) ctx.fillRect((i * 73) % width, (i * 119) % height, 68, 42);
       } else if (aiId === 'bouncer') {
         const g = ctx.createLinearGradient(0, 0, width, height);
         g.addColorStop(0, '#7f1d1d'); g.addColorStop(0.5, '#450a0a'); g.addColorStop(1, '#1f0707');
         ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
         ctx.strokeStyle = 'rgba(252,165,165,0.14)'; ctx.lineWidth = 4;
-        for (let i = 0; i < 6; i++) {
-          ctx.beginPath(); ctx.arc(width * 0.5, height * 0.35, 80 + i * 70, 0, Math.PI * 2); ctx.stroke();
-        }
+        for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(width * 0.5, height * 0.35, 80 + i * 70, 0, Math.PI * 2); ctx.stroke(); }
       } else if (aiId === 'iceman') {
         const g = ctx.createLinearGradient(0, 0, 0, height);
         g.addColorStop(0, '#0c4a6e'); g.addColorStop(0.55, '#075985'); g.addColorStop(1, '#082f49');
@@ -3847,82 +3853,44 @@
         g.addColorStop(0, '#14532d'); g.addColorStop(0.55, '#052e16'); g.addColorStop(1, '#021a0c');
         ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
         ctx.fillStyle = 'rgba(134,239,172,0.10)';
-        for (let i = 0; i < 10; i++) {
-          ctx.beginPath(); ctx.arc((i * 97) % width, (i * 149) % height, 18 + (i % 4) * 10, 0, Math.PI * 2); ctx.fill();
-        }
+        for (let i = 0; i < 10; i++) { ctx.beginPath(); ctx.arc((i * 97) % width, (i * 149) % height, 18 + (i % 4) * 10, 0, Math.PI * 2); ctx.fill(); }
       } else if (aiId === 'slimmy') {
         const g = ctx.createLinearGradient(0, 0, 0, height);
         g.addColorStop(0, '#713f12'); g.addColorStop(0.55, '#422006'); g.addColorStop(1, '#1c1917');
         ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
-        ctx.fillStyle = 'rgba(254,240,138,0.14)';
-        for (let i = 0; i < 14; i++) {
-          ctx.beginPath(); ctx.arc((i * 83) % width, (i * 127) % height, 10 + (i % 4) * 7, 0, Math.PI * 2); ctx.fill();
-        }
+        ctx.fillStyle = 'rgba(250,204,21,0.12)';
+        for (let i = 0; i < 11; i++) { ctx.beginPath(); ctx.ellipse((i * 83) % width, (i * 127) % height, 32, 16, 0.3, 0, Math.PI * 2); ctx.fill(); }
       } else if (aiId === 'magic') {
-        const g = ctx.createLinearGradient(0, 0, 0, height);
-        g.addColorStop(0, '#3b0764'); g.addColorStop(0.55, '#1e1b4b'); g.addColorStop(1, '#09090b');
+        const g = ctx.createRadialGradient(width * 0.5, height * 0.35, 30, width * 0.5, height * 0.5, Math.max(width, height) * 0.75);
+        g.addColorStop(0, '#4c1d95'); g.addColorStop(0.55, '#1e1b4b'); g.addColorStop(1, '#090717');
         ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
-        ctx.fillStyle = 'rgba(226,232,240,0.45)';
-        for (let i = 0; i < 24; i++) {
-          const sx = (i * 79) % width, sy = (i * 131) % height;
-          const r = (i % 3 === 0) ? 2.5 : 1.4;
-          ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
-        }
+        ctx.fillStyle = 'rgba(233,213,255,0.28)';
+        for (let i = 0; i < 18; i++) { ctx.beginPath(); ctx.arc((i * 67 + 23) % width, (i * 113 + 17) % height, 2 + (i % 3), 0, Math.PI * 2); ctx.fill(); }
       } else if (aiId === 'gravitron') {
         const g = ctx.createLinearGradient(0, 0, 0, height);
-        g.addColorStop(0, '#374151'); g.addColorStop(0.55, '#1f2937'); g.addColorStop(1, '#09090b');
+        g.addColorStop(0, '#1f2937'); g.addColorStop(0.55, '#111827'); g.addColorStop(1, '#030712');
         ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
-        ctx.strokeStyle = 'rgba(220,38,38,0.18)'; ctx.lineWidth = 3;
-        for (let i = 0; i < 6; i++) {
-          ctx.beginPath(); ctx.arc(width * 0.5, height * 0.30, 75 + i * 75, 0, Math.PI * 2); ctx.stroke();
-        }
+        ctx.strokeStyle = 'rgba(220,38,38,0.14)'; ctx.lineWidth = 2;
+        for (let x = 0; x < width; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
+        for (let y = 0; y < height; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+      } else if (aiId === 'hooker') {
+        const g = ctx.createLinearGradient(0, 0, 0, height);
+        g.addColorStop(0, '#831843'); g.addColorStop(0.55, '#500724'); g.addColorStop(1, '#1e0310');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = 'rgba(244,114,182,0.14)'; ctx.lineWidth = 2.5;
+        for (let i = -height; i < width + height; i += 44) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i - height, height); ctx.stroke(); }
       } else if (aiId === 'phaser') {
         const g = ctx.createLinearGradient(0, 0, 0, height);
         g.addColorStop(0, '#334155'); g.addColorStop(0.55, '#1e293b'); g.addColorStop(1, '#0f172a');
         ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
-        ctx.strokeStyle = 'rgba(226,232,240,0.12)'; ctx.lineWidth = 2;
-        for (let i = 0; i < 8; i++) {
-          const r = 60 + i * 55;
-          ctx.setLineDash([10, 12]);
-          ctx.beginPath(); ctx.arc(width * 0.5, height * 0.38, r, 0, Math.PI * 2); ctx.stroke();
-        }
-        ctx.setLineDash([]);
+        ctx.strokeStyle = 'rgba(226,232,240,0.08)'; ctx.lineWidth = 2;
+        for (let y = 0; y < height; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
       } else if (aiId === 'bossx') {
-        const g = ctx.createLinearGradient(0, 0, 0, height);
-        g.addColorStop(0, '#05070d'); g.addColorStop(0.55, '#0f172a'); g.addColorStop(1, '#020409');
+        const g = ctx.createRadialGradient(width * 0.5, height * 0.4, 20, width * 0.5, height * 0.5, Math.max(width, height) * 0.8);
+        g.addColorStop(0, '#7f1d1d'); g.addColorStop(0.45, '#18181b'); g.addColorStop(1, '#09090b');
         ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
-        ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.lineWidth = 1.5;
-        for (let gx = 0; gx < width; gx += 36) {
-          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, height); ctx.stroke();
-        }
-        for (let gy = 0; gy < height; gy += 36) {
-          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(width, gy); ctx.stroke();
-        }
-        ctx.strokeStyle = 'rgba(239,68,68,0.22)'; ctx.lineWidth = 2;
-        for (let i = 0; i < 5; i++) {
-          const y = (height * 0.14) + i * (height * 0.18);
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width * 0.22, y); ctx.lineTo(width * 0.28, y + 18); ctx.lineTo(width * 0.72, y + 18); ctx.lineTo(width * 0.78, y); ctx.lineTo(width, y); ctx.stroke();
-        }
-      } else if (aiId === 'hooker') {
-        const g = ctx.createLinearGradient(0, 0, width, height);
-        g.addColorStop(0, '#2a041d'); g.addColorStop(0.5, '#120314'); g.addColorStop(1, '#07010a');
-        ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
-        const beams = [
-          { x: width * 0.2, c: 'rgba(236,72,153,0.20)' },
-          { x: width * 0.5, c: 'rgba(244,114,182,0.16)' },
-          { x: width * 0.8, c: 'rgba(217,70,239,0.20)' }
-        ];
-        beams.forEach((b) => {
-          const rg = ctx.createRadialGradient(b.x, height * 0.12, 8, b.x, height * 0.45, height * 0.55);
-          rg.addColorStop(0, b.c); rg.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = rg; ctx.fillRect(0, 0, width, height);
-        });
-        ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 2;
-        const step = 18;
-        for (let d = -height; d < width + height; d += step) {
-          ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d + height, height); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d - height, height); ctx.stroke();
-        }
+        ctx.strokeStyle = 'rgba(239,68,68,0.16)'; ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(width, height); ctx.moveTo(width, 0); ctx.lineTo(0, height); ctx.stroke();
       }
       ctx.restore();
     }
@@ -3930,348 +3898,247 @@
     function drawBoard() {
       const { boardX, boardY, boardW, boardH, holeX, holeY, holeR } = state.layout;
       const aiId = state.mode === '1p' ? AI_OPPONENTS[state.aiIndex]?.id : null;
-      const themes = {
-        rocky:   { frame: '#1c1917', c1: '#a8a29e', c2: '#78716c', c3: '#57534e', border: '#d6d3d1', radius: 6 },
-        bouncer: { frame: '#450a0a', c1: '#fca5a5', c2: '#ef4444', c3: '#b91c1c', border: '#fef08a', radius: 24 },
-        iceman:  { frame: '#0c4a6e', c1: '#e0f2fe', c2: '#7dd3fc', c3: '#0284c7', border: '#ffffff', radius: 14 },
-        blob:    { frame: '#052e16', c1: '#bbf7d0', c2: '#4ade80', c3: '#15803d', border: '#a3e635', radius: 30 },
-        magic:   { frame: '#09090b', c1: '#581c87', c2: '#3b0764', c3: '#1e1b4b', border: '#e2e8f0', radius: 10 },
-        slimmy:  { frame: '#422006', c1: '#fef08a', c2: '#facc15', c3: '#ca8a04', border: '#713f12', radius: 22 },
-        gravitron: { frame: '#09090b', c1: '#6b7280', c2: '#374151', c3: '#1f2937', border: '#dc2626', radius: 10 },
-        phaser:  { frame: '#1e293b', c1: '#cbd5e1', c2: '#94a3b8', c3: '#475569', border: '#f8fafc', radius: 14 },
-        bossx: { frame: '#020409', c1: '#334155', c2: '#0f172a', c3: '#020617', border: '#ef4444', radius: 8 },
-        hooker: { frame: '#1a0414', c1: '#f472b6', c2: '#db2777', c3: '#4a044e', border: '#fbcfe8', radius: 16 }
-      };
-      const t = (aiId && themes[aiId]) ? themes[aiId] : null;
-      const r = t ? t.radius : 10;
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.34)'; drawRoundedRect(boardX + 6, boardY + 14, boardW, boardH, 16); ctx.fill(); ctx.restore();
+      const woodGrad = ctx.createLinearGradient(boardX, boardY, boardX + boardW, boardY + boardH);
+      let frameColor = CONFIG.COLORS.woodFrame;
+      if (aiId === 'rocky') { woodGrad.addColorStop(0, '#78716c'); woodGrad.addColorStop(0.5, '#57534e'); woodGrad.addColorStop(1, '#44403c'); frameColor = '#292524'; }
+      else if (aiId === 'bouncer') { woodGrad.addColorStop(0, '#fca5a5'); woodGrad.addColorStop(0.5, '#ef4444'); woodGrad.addColorStop(1, '#b91c1c'); frameColor = '#7f1d1d'; }
+      else if (aiId === 'iceman') { woodGrad.addColorStop(0, '#bae6fd'); woodGrad.addColorStop(0.5, '#38bdf8'); woodGrad.addColorStop(1, '#0284c7'); frameColor = '#075985'; }
+      else if (aiId === 'blob') { woodGrad.addColorStop(0, '#86efac'); woodGrad.addColorStop(0.5, '#22c55e'); woodGrad.addColorStop(1, '#15803d'); frameColor = '#052e16'; }
+      else if (aiId === 'slimmy') { woodGrad.addColorStop(0, '#fef08a'); woodGrad.addColorStop(0.5, '#eab308'); woodGrad.addColorStop(1, '#a16207'); frameColor = '#713f12'; }
+      else if (aiId === 'magic') { woodGrad.addColorStop(0, '#a855f7'); woodGrad.addColorStop(0.5, '#6b21a8'); woodGrad.addColorStop(1, '#3b0764'); frameColor = '#1e1b4b'; }
+      else if (aiId === 'gravitron') { woodGrad.addColorStop(0, '#9ca3af'); woodGrad.addColorStop(0.5, '#4b5563'); woodGrad.addColorStop(1, '#1f2937'); frameColor = '#111827'; }
+      else if (aiId === 'hooker') { woodGrad.addColorStop(0, '#f9a8d4'); woodGrad.addColorStop(0.5, '#db2777'); woodGrad.addColorStop(1, '#831843'); frameColor = '#500724'; }
+      else if (aiId === 'phaser') { woodGrad.addColorStop(0, '#e2e8f0'); woodGrad.addColorStop(0.5, '#94a3b8'); woodGrad.addColorStop(1, '#475569'); frameColor = '#1e293b'; }
+      else if (aiId === 'bossx') { woodGrad.addColorStop(0, '#3f3f46'); woodGrad.addColorStop(0.5, '#18181b'); woodGrad.addColorStop(1, '#09090b'); frameColor = '#7f1d1d'; }
+      else { woodGrad.addColorStop(0, CONFIG.COLORS.woodLight); woodGrad.addColorStop(0.5, CONFIG.COLORS.woodMid); woodGrad.addColorStop(1, CONFIG.COLORS.woodLight); }
+      ctx.fillStyle = woodGrad; drawRoundedRect(boardX, boardY, boardW, boardH, 14); ctx.fill();
+      ctx.lineWidth = 6; ctx.strokeStyle = frameColor; drawRoundedRect(boardX + 3, boardY + 3, boardW - 6, boardH - 6, 12); ctx.stroke();
 
-      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,0.38)'; drawRoundedRect(boardX + 10, boardY + 14, boardW, boardH, r + 2); ctx.fill(); ctx.restore();
-      ctx.save(); ctx.fillStyle = t ? t.frame : CONFIG.COLORS.woodFrame; drawRoundedRect(boardX - 5, boardY - 5, boardW + 10, boardH + 14, r + 4); ctx.fill(); ctx.restore();
-      const g = ctx.createLinearGradient(boardX, boardY, boardX + boardW, boardY + boardH);
-      g.addColorStop(0, t ? t.c1 : CONFIG.COLORS.woodLight);
-      g.addColorStop(0.5, t ? t.c2 : CONFIG.COLORS.woodMid);
-      g.addColorStop(1, t ? t.c3 : CONFIG.COLORS.woodDark);
-      ctx.save(); drawRoundedRect(boardX, boardY, boardW, boardH, r); ctx.fillStyle = g; ctx.fill(); ctx.clip();
-
-      if (aiId === 'rocky') {
-        ctx.fillStyle = 'rgba(28,25,23,0.18)';
-        for (let i = 0; i < 16; i++) ctx.fillRect(boardX + (i * 37) % boardW, boardY + (i * 53) % boardH, 24, 18);
-        ctx.strokeStyle = 'rgba(28,25,23,0.45)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(boardX + boardW * 0.2, boardY + boardH * 0.4); ctx.lineTo(boardX + boardW * 0.35, boardY + boardH * 0.55); ctx.lineTo(boardX + boardW * 0.3, boardY + boardH * 0.7); ctx.stroke();
-      } else if (aiId === 'bouncer') {
-        ctx.strokeStyle = 'rgba(254,240,138,0.4)'; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.arc(holeX, boardY + boardH * 0.62, boardW * 0.34, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(boardX, boardY + boardH * 0.5); ctx.lineTo(boardX + boardW, boardY + boardH * 0.5); ctx.stroke();
-      } else if (aiId === 'iceman') {
-        ctx.fillStyle = 'rgba(255,255,255,0.28)';
-        ctx.beginPath(); ctx.moveTo(boardX, boardY + boardH * 0.35); ctx.lineTo(boardX + boardW * 0.45, boardY); ctx.lineTo(boardX + boardW * 0.7, boardY); ctx.lineTo(boardX, boardY + boardH * 0.6); ctx.closePath(); ctx.fill();
-        ctx.beginPath(); ctx.moveTo(boardX + boardW * 0.25, boardY + boardH); ctx.lineTo(boardX + boardW, boardY + boardH * 0.4); ctx.lineTo(boardX + boardW, boardY + boardH * 0.58); ctx.lineTo(boardX + boardW * 0.48, boardY + boardH); ctx.closePath(); ctx.fill();
-      } else if (aiId === 'blob') {
-        ctx.fillStyle = 'rgba(21,128,61,0.28)';
-        ctx.beginPath(); ctx.arc(boardX + boardW * 0.25, boardY + boardH * 0.45, 22, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(boardX + boardW * 0.76, boardY + boardH * 0.68, 28, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(220,252,231,0.35)';
-        ctx.beginPath(); ctx.arc(boardX + boardW * 0.22, boardY + boardH * 0.42, 7, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(boardX + boardW * 0.72, boardY + boardH * 0.64, 9, 0, Math.PI * 2); ctx.fill();
-      } else if (aiId === 'magic') {
-        ctx.strokeStyle = 'rgba(233,213,255,0.45)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(holeX, boardY + boardH * 0.56, boardW * 0.28, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(boardX + boardW * 0.5, boardY + boardH * 0.34); ctx.lineTo(boardX + boardW * 0.74, boardY + boardH * 0.56); ctx.lineTo(boardX + boardW * 0.5, boardY + boardH * 0.78); ctx.lineTo(boardX + boardW * 0.26, boardY + boardH * 0.56); ctx.closePath(); ctx.stroke();
-      } else if (aiId === 'slimmy') {
-        ctx.fillStyle = 'rgba(254,249,195,0.38)';
-        for (let i = 0; i < 12; i++) {
-          ctx.beginPath(); ctx.arc(boardX + (i * 41 + 18) % boardW, boardY + (i * 59 + 20) % boardH, 8 + (i % 4) * 5, 0, Math.PI * 2); ctx.fill();
-        }
-      } else if (aiId === 'gravitron') {
-        ctx.strokeStyle = 'rgba(220,38,38,0.45)'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(holeX, boardY + boardH * 0.55, boardW * 0.32, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = 'rgba(209,213,219,0.28)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(boardX, boardY + boardH * 0.55); ctx.lineTo(boardX + boardW, boardY + boardH * 0.55); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(holeX, boardY); ctx.lineTo(holeX, boardY + boardH); ctx.stroke();
-      } else if (aiId === 'phaser') {
-        ctx.strokeStyle = 'rgba(248,250,252,0.28)'; ctx.lineWidth = 2;
-        ctx.setLineDash([8, 8]);
-        ctx.strokeRect(boardX + 14, boardY + 14, boardW - 28, boardH - 28);
-        ctx.beginPath(); ctx.arc(holeX, boardY + boardH * 0.56, boardW * 0.26, 0, Math.PI * 2); ctx.stroke();
-        ctx.setLineDash([]);
-      } else if (aiId === 'bossx') {
-        ctx.strokeStyle = 'rgba(239,68,68,0.42)'; ctx.lineWidth = 8;
-        ctx.beginPath(); ctx.moveTo(boardX + 16, boardY + boardH * 0.34); ctx.lineTo(boardX + boardW - 16, boardY + boardH - 20); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(boardX + boardW - 16, boardY + boardH * 0.34); ctx.lineTo(boardX + 16, boardY + boardH - 20); ctx.stroke();
-        ctx.strokeStyle = 'rgba(226,232,240,0.22)'; ctx.lineWidth = 2;
-        for (let y = boardY + 24; y < boardY + boardH; y += 28) {
-          ctx.beginPath(); ctx.moveTo(boardX, y); ctx.lineTo(boardX + boardW, y); ctx.stroke();
-        }
-      } else if (aiId === 'hooker') {
-        ctx.strokeStyle = 'rgba(9,9,11,0.55)'; ctx.lineWidth = 2;
-        const gap = 18;
-        for (let d = -boardH; d < boardW + boardH; d += gap) {
-          ctx.beginPath(); ctx.moveTo(boardX + d, boardY); ctx.lineTo(boardX + d + boardH, boardY + boardH); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(boardX + d, boardY); ctx.lineTo(boardX + d - boardH, boardY + boardH); ctx.stroke();
-        }
-        ctx.strokeStyle = 'rgba(253,242,248,0.65)'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(holeX, boardY + boardH * 0.56, boardW * 0.28, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = 'rgba(244,114,182,0.55)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(boardX + 14, boardY + 14); ctx.lineTo(boardX + boardW - 14, boardY + boardH - 14); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(boardX + boardW - 14, boardY + 14); ctx.lineTo(boardX + 14, boardY + boardH - 14); ctx.stroke();
-      } else {
-        ctx.strokeStyle = 'rgba(92,61,34,0.14)'; ctx.lineWidth = 1.5;
-        for (let i = 0; i < boardW; i += 14) { ctx.beginPath(); ctx.moveTo(boardX + i, boardY); ctx.lineTo(boardX + i + Math.sin(i * 0.15) * 4, boardY + boardH); ctx.stroke(); }
-        ctx.beginPath(); ctx.moveTo(boardX + 14, boardY + 14); ctx.lineTo(boardX + boardW - 14, boardY + 14); ctx.lineTo(boardX + boardW - 14, boardY + boardH - 14); ctx.lineTo(boardX + 14, boardY + boardH - 14); ctx.closePath();
-        ctx.strokeStyle = 'rgba(255,255,255,0.42)'; ctx.lineWidth = 4; ctx.stroke();
-        ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(boardX, boardY + boardH * 0.62); ctx.lineTo(boardX + boardW, boardY + boardH * 0.62); ctx.stroke();
-      }
+      ctx.save(); ctx.globalAlpha = 0.08; ctx.strokeStyle = '#3b240f'; ctx.lineWidth = 2;
+      for (let i = 1; i < 12; i++) { const gx = boardX + (boardW / 12) * i; ctx.beginPath(); ctx.moveTo(gx, boardY + 6); ctx.lineTo(gx, boardY + boardH - 6); ctx.stroke(); }
       ctx.restore();
 
-      ctx.save(); drawRoundedRect(boardX + 3, boardY + 3, boardW - 6, boardH - 6, Math.max(4, r - 2));
-      ctx.strokeStyle = t ? t.border : 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
-
-      ctx.save();
-      const hg = ctx.createRadialGradient(holeX - holeR * 0.25, holeY - holeR * 0.25, holeR * 0.1, holeX, holeY, holeR);
-      hg.addColorStop(0, '#2e2014'); hg.addColorStop(0.55, '#120b06'); hg.addColorStop(1, '#040201');
-      ctx.beginPath(); ctx.arc(holeX, holeY, holeR, 0, Math.PI * 2); ctx.fillStyle = hg; ctx.fill();
-      ctx.lineWidth = 3; ctx.strokeStyle = t ? t.border : 'rgba(92,61,34,0.85)'; ctx.stroke(); ctx.restore();
+      const holeGrad = ctx.createRadialGradient(holeX - holeR * 0.2, holeY - holeR * 0.2, holeR * 0.1, holeX, holeY, holeR);
+      holeGrad.addColorStop(0, '#1e150d'); holeGrad.addColorStop(0.7, '#090604'); holeGrad.addColorStop(1, '#000000');
+      ctx.fillStyle = holeGrad; ctx.beginPath(); ctx.arc(holeX, holeY, holeR, 0, Math.PI * 2); ctx.fill();
+      ctx.lineWidth = 3.5; ctx.strokeStyle = '#472d17'; ctx.beginPath(); ctx.arc(holeX, holeY, holeR + 1, 0, Math.PI * 2); ctx.stroke();
     }
 
-    function drawSlimeTrails() {
-      if (state.slimeTrails.length === 0) return;
+    function drawThrowZone() {
+      const { width, height, spawnY } = state.layout;
+      const throwLineY = getThrowLineY();
+      const show = state.phase === 'aiming' && state.activeBag;
+      if (!show) return;
+
       ctx.save();
-      state.slimeTrails.forEach((tr) => {
-        ctx.fillStyle = 'rgba(234, 179, 8, 0.58)';
-        ctx.beginPath();
-        ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = 'rgba(254, 249, 195, 0.55)';
-        ctx.beginPath();
-        ctx.arc(tr.x - tr.r * 0.28, tr.y - tr.r * 0.28, tr.r * 0.28, 0, Math.PI * 2);
-        ctx.fill();
-      });
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.fillRect(0, throwLineY, width, height - throwLineY);
+      ctx.setLineDash([12, 9]);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = state.drag.pastLine ? 'rgba(34, 197, 94, 0.90)' : 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.moveTo(14, throwLineY);
+      ctx.lineTo(width - 14, throwLineY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+
+      ctx.save();
+      const baseColor = state.currentPlayer === 1 ? 'rgba(59, 130, 246, 0.30)' : 'rgba(239, 68, 68, 0.30)';
+      ctx.fillStyle = baseColor;
+      ctx.beginPath();
+      ctx.arc(state.activeBag ? state.activeBag.x : width / 2, spawnY, 34, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
-    function drawPulseWaves() {
-      if (state.pulseWaves.length === 0) return;
-      ctx.save();
-      state.pulseWaves.forEach((pw) => {
-        ctx.globalAlpha = Math.max(0, pw.life * 0.78);
-        ctx.strokeStyle = pw.color;
-        ctx.lineWidth = 5 * pw.life + 1;
-        ctx.beginPath();
-        ctx.arc(pw.x, pw.y, pw.r, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(pw.x, pw.y, pw.r * 0.72, 0, Math.PI * 2);
-        ctx.stroke();
-      });
-      ctx.restore();
-    }
+    function drawBag(bag) {
+      if (bag.inHole && bag.holeDropProgress >= 1) return;
+      const isP1 = bag.player === 1;
+      const aiObj = bag.aiType ? AI_OPPONENTS.find(a => a.id === bag.aiType) : null;
+      const palette = isP1
+        ? (aiObj ? { main: aiObj.color, dark: aiObj.dark, stitch: aiObj.light } : CONFIG.COLORS.p1)
+        : (bag.isGray
+            ? { main: '#6b7280', dark: '#111827', stitch: '#d1d5db' }
+            : (aiObj ? { main: aiObj.color, dark: aiObj.dark, stitch: aiObj.light } : CONFIG.COLORS.p2));
+      const meta = ARCH_META[bag.arch || 'regular'];
+      const heightScale = 1 + (bag.z / meta.heightDiv);
+      const holeScale = bag.inHole ? Math.max(0.2, 1 - bag.holeDropProgress * 0.8) : 1;
+      const isAimingBag = (bag === state.activeBag && state.phase === 'aiming');
+      const aimBoost = isAimingBag ? 1.15 : 1.0;
+      const sz = bag.size * heightScale * holeScale * aimBoost;
+      const half = sz / 2;
 
-    function drawBeanBag(bag, overrideSize = null) {
-      let c = bag.player === 1 ? CONFIG.COLORS.p1 : CONFIG.COLORS.p2;
-      if (bag.isGray) {
-        c = { main: '#6b7280', dark: '#111827', stitch: '#e5e7eb', light: '#d1d5db' };
-      } else if (bag.aiType === 'phaser') {
-        c = { main: 'rgba(248, 250, 252, 0.85)', dark: '#94a3b8', stitch: '#64748b', light: '#ffffff' };
-      }
-      const heightDiv = ARCH_META[bag.arch || 'regular'].heightDiv;
-      let scale = 1 + bag.z / heightDiv, alpha = 1;
-      if (bag.inHole) { scale = Math.max(0.18, 1 - bag.holeDropProgress * 0.82); alpha = Math.max(0, 1 - bag.holeDropProgress * 0.95); }
+      ctx.save();
       if (bag.aiType === 'magic' || bag.hasMagicPower) {
-        alpha *= Math.max(0, Math.min(1, bag.magicAlpha));
+        const minAlpha = (state.mode === '1p' && !isP1) ? 0.0 : 0.22;
+        ctx.globalAlpha = Math.max(minAlpha, Math.min(1.0, bag.magicAlpha));
+      } else if (bag.aiType === 'phaser') {
+        ctx.globalAlpha = bag.phaseUsed ? 0.78 : 0.56;
       }
-      if (bag.aiType === 'phaser') {
-        alpha *= bag.phaseUsed ? 0.88 : 0.68;
-      }
-      const drawSize = (overrideSize || bag.size) * scale, half = drawSize / 2;
-      const sx = bag.x + bag.z * 0.14 + 4, sy = bag.y + bag.z * 0.24 + 5;
-
       if (!bag.inHole) {
-        ctx.save(); ctx.translate(sx, sy); ctx.rotate(bag.angle);
-        ctx.fillStyle = `rgba(0,0,0,${Math.max(0.1, 0.36 - bag.z / 700) * alpha})`;
-        if (bag.aiType === 'bouncer') { ctx.beginPath(); ctx.arc(0, 0, half, 0, Math.PI * 2); }
-        else drawRoundedRect(-half, -half, drawSize, drawSize, bag.aiType === 'blob' ? drawSize * 0.42 : drawSize * 0.24);
-        ctx.fill(); ctx.restore();
-      }
-      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(bag.x, bag.y - bag.z * 0.22); ctx.rotate(bag.angle);
-      if (bag.isGray) {
-        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.24);
-        ctx.fillStyle = c.main; ctx.fill(); ctx.lineWidth = 2.6; ctx.strokeStyle = c.dark; ctx.stroke();
-        ctx.save();
-        ctx.strokeStyle = 'rgba(229,231,235,0.45)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-half * 0.52, -half * 0.52); ctx.lineTo(half * 0.52, half * 0.52);
-        ctx.moveTo(half * 0.52, -half * 0.52); ctx.lineTo(-half * 0.52, half * 0.52); ctx.stroke();
+        const shadowOffset = 4 + bag.z * 0.14;
+        ctx.save(); ctx.translate(bag.x + shadowOffset * 0.45, bag.y + shadowOffset); ctx.rotate(bag.angle);
+        ctx.fillStyle = `rgba(0,0,0,${Math.max(0.14, 0.36 - bag.z * 0.001)})`;
+        if (bag.aiType === 'bouncer') { ctx.beginPath(); ctx.arc(0, 0, half, 0, Math.PI * 2); ctx.fill(); }
+        else { drawRoundedRect(-half, -half, sz, sz, sz * 0.22); ctx.fill(); }
         ctx.restore();
-        drawRoundedRect(-half * 0.72, -half * 0.72, drawSize * 0.72, drawSize * 0.72, drawSize * 0.14);
-        ctx.strokeStyle = c.stitch; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
-      } else if (bag.aiType === 'bouncer') {
-        const bg = ctx.createRadialGradient(-half * 0.3, -half * 0.3, half * 0.1, 0, 0, half);
-        bg.addColorStop(0, '#fca5a5'); bg.addColorStop(0.45, '#ef4444'); bg.addColorStop(1, '#991b1b');
-        ctx.beginPath(); ctx.arc(0, 0, half, 0, Math.PI * 2); ctx.fillStyle = bg; ctx.fill();
-        ctx.lineWidth = 2.5; ctx.strokeStyle = '#7f1d1d'; ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(-half * 0.32, -half * 0.32, half * 0.28, half * 0.16, -0.5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.fill();
-      } else if (bag.aiType === 'rocky') {
-        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.28);
-        ctx.fillStyle = '#6b7280'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#1f2937'; ctx.stroke();
-        ctx.fillStyle = 'rgba(255,255,255,0.25)'; ctx.beginPath(); ctx.arc(-half * 0.3, -half * 0.3, half * 0.18, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = 'rgba(17,24,39,0.32)'; ctx.beginPath(); ctx.arc(half * 0.28, half * 0.22, half * 0.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.translate(bag.x, bag.y - bag.z * 0.18);
+      if (bag.isTumbling) ctx.scale(1, Math.max(0.25, Math.abs(Math.cos(bag.tumbleTimer * 18))));
+      ctx.rotate(bag.angle);
+
+      if (bag.aiType === 'bouncer') {
+        const rg = ctx.createRadialGradient(-half * 0.32, -half * 0.32, sz * 0.08, 0, 0, half);
+        rg.addColorStop(0, '#fca5a5'); rg.addColorStop(0.45, '#ef4444'); rg.addColorStop(1, '#7f1d1d');
+        ctx.fillStyle = rg;
+        ctx.beginPath(); ctx.arc(0, 0, half, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = Math.max(2, sz * 0.06); ctx.strokeStyle = '#7f1d1d'; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.beginPath(); ctx.ellipse(-half * 0.32, -half * 0.32, sz * 0.16, sz * 0.09, -0.5, 0, Math.PI * 2); ctx.fill();
       } else if (bag.aiType === 'iceman') {
         const ig = ctx.createLinearGradient(-half, -half, half, half);
         ig.addColorStop(0, '#e0f2fe'); ig.addColorStop(0.5, '#38bdf8'); ig.addColorStop(1, '#0284c7');
-        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.16);
-        ctx.fillStyle = ig; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#e0f2fe'; ctx.stroke();
+        ctx.fillStyle = ig; drawRoundedRect(-half, -half, sz, sz, sz * 0.12); ctx.fill();
+        ctx.lineWidth = Math.max(2, sz * 0.065); ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.42)';
-        ctx.beginPath(); ctx.moveTo(-half * 0.7, -half * 0.7); ctx.lineTo(half * 0.1, -half * 0.7); ctx.lineTo(-half * 0.7, half * 0.1); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-half + 3, -half + 3); ctx.lineTo(half * 0.35, -half + 3); ctx.lineTo(-half + 3, half * 0.35); ctx.closePath(); ctx.fill();
       } else if (bag.aiType === 'blob') {
-        const og = ctx.createRadialGradient(-half * 0.25, -half * 0.25, half * 0.1, 0, 0, half * 1.1);
-        og.addColorStop(0, '#86efac'); og.addColorStop(0.55, '#22c55e'); og.addColorStop(1, '#14532d');
-        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.42);
-        ctx.fillStyle = og; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#052e16'; ctx.stroke();
-        ctx.fillStyle = 'rgba(220,252,231,0.55)'; ctx.beginPath(); ctx.arc(-half * 0.3, -half * 0.3, half * 0.18, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(half * 0.28, half * 0.18, half * 0.12, 0, Math.PI * 2); ctx.fill();
+        const bg = ctx.createRadialGradient(-half * 0.25, -half * 0.25, sz * 0.1, 0, 0, half * 1.1);
+        bg.addColorStop(0, '#86efac'); bg.addColorStop(0.55, '#22c55e'); bg.addColorStop(1, '#14532d');
+        ctx.fillStyle = bg; drawRoundedRect(-half, -half, sz, sz, sz * 0.36); ctx.fill();
+        ctx.lineWidth = Math.max(2.5, sz * 0.07); ctx.strokeStyle = '#052e16'; ctx.stroke();
+        ctx.fillStyle = 'rgba(220,252,231,0.55)';
+        ctx.beginPath(); ctx.arc(-half * 0.3, -half * 0.25, sz * 0.11, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(half * 0.26, half * 0.18, sz * 0.07, 0, Math.PI * 2); ctx.fill();
+      } else if (bag.aiType === 'rocky') {
+        const sg = ctx.createRadialGradient(-half * 0.25, -half * 0.25, sz * 0.08, 0, 0, half * 1.1);
+        sg.addColorStop(0, '#9ca3af'); sg.addColorStop(0.6, '#6b7280'); sg.addColorStop(1, '#374151');
+        ctx.fillStyle = sg; drawRoundedRect(-half, -half, sz, sz, sz * 0.28); ctx.fill();
+        ctx.lineWidth = Math.max(2.5, sz * 0.075); ctx.strokeStyle = '#1f2937'; ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.beginPath(); ctx.arc(-half * 0.32, -half * 0.28, sz * 0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(17,24,39,0.28)';
+        ctx.beginPath(); ctx.arc(half * 0.28, half * 0.24, sz * 0.10, 0, Math.PI * 2); ctx.fill();
       } else if (bag.aiType === 'magic') {
-        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.22);
-        ctx.fillStyle = '#7e22ce'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#e5e7eb'; ctx.stroke();
+        const mg = ctx.createRadialGradient(-half * 0.2, -half * 0.2, sz * 0.1, 0, 0, half * 1.1);
+        mg.addColorStop(0, '#c084fc'); mg.addColorStop(0.55, '#7e22ce'); mg.addColorStop(1, '#3b0764');
+        ctx.fillStyle = mg; drawRoundedRect(-half, -half, sz, sz, sz * 0.18); ctx.fill();
+        ctx.lineWidth = Math.max(2, sz * 0.065); ctx.strokeStyle = '#e5e7eb'; ctx.stroke();
         ctx.fillStyle = '#f8fafc';
         ctx.beginPath();
-        for (let s = 0; s < 8; s++) {
-          const r = (s % 2 === 0) ? half * 0.48 : half * 0.18;
-          const a = (s * Math.PI) / 4;
-          if (s === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        for (let k = 0; k < 8; k++) {
+          const r = k % 2 === 0 ? sz * 0.26 : sz * 0.11;
+          const a = (k * Math.PI) / 4 - Math.PI / 2;
+          if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
           else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
         }
         ctx.closePath(); ctx.fill();
-      } else if (bag.aiType === 'slimmy') {
-        const sg = ctx.createRadialGradient(-half * 0.25, -half * 0.25, half * 0.1, 0, 0, half * 1.1);
-        sg.addColorStop(0, '#fef08a'); sg.addColorStop(0.55, '#eab308'); sg.addColorStop(1, '#854d0e');
-        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.34);
-        ctx.fillStyle = sg; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#854d0e'; ctx.stroke();
-        ctx.fillStyle = 'rgba(254,249,195,0.82)';
-        ctx.beginPath(); ctx.arc(-half * 0.32, -half * 0.30, half * 0.20, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(half * 0.26, -half * 0.12, half * 0.14, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(-half * 0.08, half * 0.30, half * 0.16, 0, Math.PI * 2); ctx.fill();
       } else if (bag.aiType === 'gravitron') {
-        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.22);
-        ctx.fillStyle = '#374151'; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#111827'; ctx.stroke();
-        ctx.strokeStyle = '#dc2626'; ctx.lineWidth = Math.max(3, drawSize * 0.14);
+        const mg = ctx.createLinearGradient(-half, -half, half, half);
+        mg.addColorStop(0, '#4b5563'); mg.addColorStop(0.5, '#374151'); mg.addColorStop(1, '#111827');
+        ctx.fillStyle = mg; drawRoundedRect(-half, -half, sz, sz, sz * 0.18); ctx.fill();
+        ctx.lineWidth = Math.max(2, sz * 0.065); ctx.strokeStyle = '#111827'; ctx.stroke();
+        ctx.strokeStyle = bag.player === 1 ? '#60a5fa' : '#dc2626';
+        ctx.lineWidth = Math.max(2.5, sz * 0.11);
         ctx.beginPath();
-        ctx.moveTo(-half * 0.42, -half * 0.42); ctx.lineTo(-half * 0.42, half * 0.12);
-        ctx.arc(0, half * 0.12, half * 0.42, Math.PI, 0, true);
-        ctx.lineTo(half * 0.42, -half * 0.42);
+        ctx.arc(0, sz * 0.04, sz * 0.22, 0, Math.PI, false);
+        ctx.moveTo(-sz * 0.22, sz * 0.04); ctx.lineTo(-sz * 0.22, -sz * 0.18);
+        ctx.moveTo(sz * 0.22, sz * 0.04); ctx.lineTo(sz * 0.22, -sz * 0.18);
         ctx.stroke();
         ctx.fillStyle = '#d1d5db';
-        ctx.fillRect(-half * 0.56, -half * 0.50, half * 0.28, half * 0.24);
-        ctx.fillRect(half * 0.28, -half * 0.50, half * 0.28, half * 0.24);
+        ctx.fillRect(-sz * 0.275, -sz * 0.22, sz * 0.11, sz * 0.08);
+        ctx.fillRect(sz * 0.165, -sz * 0.22, sz * 0.11, sz * 0.08);
       } else if (bag.aiType === 'hooker') {
-        const pg = ctx.createLinearGradient(-half, -half, half, half);
-        pg.addColorStop(0, '#f472b6'); pg.addColorStop(0.5, '#db2777'); pg.addColorStop(1, '#831843');
-        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.26);
-        ctx.fillStyle = pg; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#fbcfe8'; ctx.stroke();
-        ctx.strokeStyle = '#09090b'; ctx.lineWidth = Math.max(1.4, drawSize * 0.055);
+        const fg = ctx.createRadialGradient(-half * 0.15, -half * 0.15, sz * 0.06, 0, 0, half * 1.1);
+        fg.addColorStop(0, '#f472b6'); fg.addColorStop(0.55, '#db2777'); fg.addColorStop(1, '#831843');
+        ctx.fillStyle = fg; drawRoundedRect(-half, -half, sz, sz, sz * 0.24); ctx.fill();
+        ctx.strokeStyle = '#09090b'; ctx.lineWidth = Math.max(1.5, sz * 0.055);
         ctx.beginPath();
-        ctx.moveTo(-half * 0.78, -half * 0.78); ctx.lineTo(half * 0.78, half * 0.78);
-        ctx.moveTo(half * 0.78, -half * 0.78); ctx.lineTo(-half * 0.78, half * 0.78);
-        ctx.moveTo(0, -half * 0.90); ctx.lineTo(half * 0.90, 0); ctx.lineTo(0, half * 0.90); ctx.lineTo(-half * 0.90, 0); ctx.closePath();
+        ctx.moveTo(-half + 3, -half + 3); ctx.lineTo(half - 3, half - 3);
+        ctx.moveTo(half - 3, -half + 3); ctx.lineTo(-half + 3, half - 3);
+        ctx.moveTo(0, -half + 2); ctx.lineTo(half - 2, 0); ctx.lineTo(0, half - 2); ctx.lineTo(-half + 2, 0); ctx.closePath();
         ctx.stroke();
+        ctx.lineWidth = Math.max(2, sz * 0.065); ctx.strokeStyle = '#fbcfe8';
+        drawRoundedRect(-half, -half, sz, sz, sz * 0.24); ctx.stroke();
         ctx.fillStyle = '#fdf2f8';
-        ctx.beginPath(); ctx.arc(0, 0, half * 0.28, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(0, 0, sz * 0.16, 0, Math.PI * 2); ctx.fill();
+      } else if (bag.aiType === 'slimmy') {
+        const slg = ctx.createRadialGradient(-half * 0.25, -half * 0.25, sz * 0.1, 0, 0, half * 1.1);
+        slg.addColorStop(0, '#fef08a'); slg.addColorStop(0.55, '#eab308'); slg.addColorStop(1, '#854d0e');
+        ctx.fillStyle = slg; drawRoundedRect(-half, -half, sz, sz, sz * 0.28); ctx.fill();
+        ctx.lineWidth = Math.max(2, sz * 0.065); ctx.strokeStyle = '#713f12'; ctx.stroke();
+        ctx.fillStyle = 'rgba(254,249,195,0.65)';
+        ctx.beginPath(); ctx.arc(-half * 0.3, -half * 0.25, sz * 0.12, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(half * 0.25, half * 0.2, sz * 0.09, 0, Math.PI * 2); ctx.fill();
       } else if (bag.aiType === 'phaser') {
-        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.24);
-        ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fill();
-        ctx.lineWidth = 2.5; ctx.strokeStyle = bag.phaseUsed ? '#64748b' : '#cbd5e1';
-        ctx.setLineDash(bag.phaseUsed ? [] : [5, 3]);
-        ctx.stroke();
+        const pg = ctx.createRadialGradient(-half * 0.2, -half * 0.2, sz * 0.08, 0, 0, half * 1.1);
+        pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.6, '#e2e8f0'); pg.addColorStop(1, '#94a3b8');
+        ctx.fillStyle = pg; drawRoundedRect(-half, -half, sz, sz, sz * 0.22); ctx.fill();
+        ctx.lineWidth = Math.max(2, sz * 0.065); ctx.strokeStyle = '#64748b';
+        ctx.setLineDash([sz * 0.16, sz * 0.08]);
+        drawRoundedRect(-half, -half, sz, sz, sz * 0.22); ctx.stroke();
         ctx.setLineDash([]);
-        drawRoundedRect(-half * 0.62, -half * 0.62, drawSize * 0.62, drawSize * 0.62, drawSize * 0.14);
-        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = Math.max(1.2, sz * 0.04);
+        drawRoundedRect(-half + sz * 0.22, -half + sz * 0.22, sz * 0.56, sz * 0.56, sz * 0.12); ctx.stroke();
       } else {
-        drawRoundedRect(-half, -half, drawSize, drawSize, drawSize * 0.24);
-        ctx.fillStyle = c.main; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = c.dark; ctx.stroke();
-        drawRoundedRect(-half * 0.72, -half * 0.72, drawSize * 0.72, drawSize * 0.72, drawSize * 0.14);
-        ctx.strokeStyle = c.stitch; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]); ctx.stroke(); ctx.setLineDash([]);
-      }
-      if (bag.isStuck && !bag.inHole) {
-        drawRoundedRect(-half - 2, -half - 2, drawSize + 4, drawSize + 4, drawSize * 0.28);
-        ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.5; ctx.stroke();
+        const grad = ctx.createRadialGradient(-half * 0.25, -half * 0.25, sz * 0.08, 0, 0, half * 1.2);
+        grad.addColorStop(0, palette.main); grad.addColorStop(1, palette.dark);
+        ctx.fillStyle = grad; drawRoundedRect(-half, -half, sz, sz, sz * 0.18); ctx.fill();
+        ctx.lineWidth = Math.max(2, sz * 0.065); ctx.strokeStyle = palette.dark; ctx.stroke();
+        ctx.setLineDash([sz * 0.14, sz * 0.1]); ctx.lineWidth = Math.max(1.2, sz * 0.04); ctx.strokeStyle = palette.stitch;
+        drawRoundedRect(-half + sz * 0.14, -half + sz * 0.14, sz * 0.72, sz * 0.72, sz * 0.1); ctx.stroke(); ctx.setLineDash([]);
       }
       ctx.restore();
-    }
-
-    function drawThrowLine() {
-      if (state.phase !== 'aiming') return;
-      const y = getThrowLineY();
-      ctx.save();
-      ctx.strokeStyle = state.drag.pastLine ? 'rgba(34, 197, 94, 0.75)' : 'rgba(255, 255, 255, 0.35)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 8]);
-      ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(state.layout.width - 24, y); ctx.stroke();
-      ctx.restore();
-    }
-
-    function drawAimGuide() {
-      if (!state.drag.active || !state.activeBag || !state.drag.pastLine) return;
-      const bag = state.activeBag, dx = state.drag.currX - state.drag.startX, dy = state.drag.currY - state.drag.startY;
-      if (dy > -14) return;
-      const dist = Math.hypot(dx, dy);
-      if (dist < CONFIG.MIN_FLICK_DISTANCE) return;
-      const spin = state.drag.relSpin || 0;
-      const aimColor = ARCH_META[state.throwArch].aimColor;
-      const nx = dx / dist, ny = dy / dist;
-      const arrowLen = Math.min(82, Math.max(46, dist * 0.55));
-      const ex = bag.x + nx * arrowLen;
-      const ey = bag.y + ny * arrowLen;
-      ctx.save();
-      ctx.strokeStyle = aimColor; ctx.lineWidth = 3.5; ctx.lineCap = 'round';
-      ctx.setLineDash([6, 6]);
-      ctx.beginPath(); ctx.moveTo(bag.x, bag.y); ctx.lineTo(ex, ey); ctx.stroke();
-      ctx.setLineDash([]);
-      const ang = Math.atan2(ny, nx);
-      ctx.fillStyle = aimColor;
-      ctx.beginPath();
-      ctx.moveTo(ex, ey);
-      ctx.lineTo(ex - Math.cos(ang - 0.55) * 11, ey - Math.sin(ang - 0.55) * 11);
-      ctx.lineTo(ex - Math.cos(ang + 0.55) * 11, ey - Math.sin(ang + 0.55) * 11);
-      ctx.closePath(); ctx.fill();
-      if (Math.abs(spin) > 0.2) {
-        const s = spin > 0 ? 1 : -1;
-        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(bag.x + s * 22, bag.y - 4);
-        ctx.quadraticCurveTo(bag.x + s * 36, bag.y - 26, bag.x + s * 24, bag.y - 44);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    function drawEffects() {
-      state.particles.forEach(p => { ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
-      state.floatingTexts.forEach(ft => { ctx.save(); ctx.globalAlpha = Math.max(0, ft.life); ctx.font = '900 22px -apple-system, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.strokeText(ft.text, ft.x, ft.y); ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore(); });
     }
 
     function render() {
-      ctx.clearRect(0, 0, state.layout.width, state.layout.height);
+      const { width, height } = state.layout;
+      ctx.clearRect(0, 0, width, height);
       drawArenaBackground();
       drawBoard();
-      drawSlimeTrails();
-      drawPulseWaves();
-      drawThrowLine();
-      const sorted = state.bagsOnField.slice().sort((a, b) => (a.inHole !== b.inHole ? (a.inHole ? -1 : 1) : a.z - b.z));
-      sorted.forEach(b => drawBeanBag(b));
-      if (state.activeBag && (state.phase === 'aiming' || state.phase === 'handoff')) {
-        drawAimGuide();
-        drawBeanBag(state.activeBag, state.activeBag.size * 1.15);
+      if (state.slimeTrails.length > 0) {
+        ctx.save();
+        state.slimeTrails.forEach((tr) => {
+          ctx.fillStyle = 'rgba(250, 204, 21, 0.42)';
+          ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(254, 240, 138, 0.55)';
+          ctx.beginPath(); ctx.arc(tr.x - tr.r * 0.25, tr.y - tr.r * 0.2, tr.r * 0.28, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
       }
-      drawEffects();
+      drawThrowZone();
+      state.bagsOnField.filter(b => b.inHole).forEach(drawBag);
+      state.bagsOnField.filter(b => !b.inHole && !b.inAir).forEach(drawBag);
+      if (state.pulseWaves.length > 0) {
+        ctx.save();
+        state.pulseWaves.forEach((pw) => {
+          ctx.strokeStyle = pw.color || '#ef4444';
+          ctx.globalAlpha = Math.max(0, pw.life * 0.75);
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(pw.x, pw.y, pw.r, 0, Math.PI * 2); ctx.stroke();
+        });
+        ctx.restore();
+      }
+      if (state.activeBag && state.phase === 'aiming') drawBag(state.activeBag);
+      state.bagsOnField.filter(b => b.inAir).forEach(drawBag);
+      state.particles.forEach((p) => {
+        ctx.save(); ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      });
+      state.floatingTexts.forEach((ft) => {
+        ctx.save(); ctx.globalAlpha = Math.max(0, ft.life); ctx.font = '900 22px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,0.6)'; ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y); ctx.restore();
+      });
     }
 
     function gameLoop(ts) {
       if (!state.lastFrameTime) state.lastFrameTime = ts;
       const dt = Math.min(0.05, (ts - state.lastFrameTime) / 1000);
       state.lastFrameTime = ts;
-      if (!state.paused && state.phase !== 'menu' && state.phase !== 'gameover') updatePhysics(dt);
+      if (state.phase !== 'menu' && state.phase !== 'gameover' && !state.paused) updatePhysics(dt);
       render();
       requestAnimationFrame(gameLoop);
     }
@@ -4279,6 +4146,10 @@
     resizeCanvas();
     updateHUD();
     updateVolumeNodes();
+    if (CONFIG.FIREBASE_DB_URL) {
+      state.online.dbUrl = cleanDbUrl(CONFIG.FIREBASE_DB_URL);
+      fbUrlInput.value = state.online.dbUrl;
+    }
     checkFirebaseConnection();
     requestAnimationFrame(gameLoop);
   </script>
