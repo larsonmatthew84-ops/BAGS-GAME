@@ -1083,7 +1083,8 @@
       { id: 'bouncer', name: 'Bouncer', badge: 'Rubber Ball', color: '#ef4444', light: '#fca5a5', dark: '#991b1b', desc: 'Red rubber balls • Small bounce • Repels bags' },
       { id: 'iceman', name: 'Ice Man', badge: 'Frost Slide', color: '#06b6d4', light: '#a5f3fc', dark: '#155e75', desc: 'Ice cube bags • +50% slide • +25% push' },
       { id: 'blob', name: 'The Blob', badge: 'Ooze Boss', color: '#22c55e', light: '#86efac', dark: '#166534', desc: '10% bigger ooze • Zero slide • Sticky trap' },
-      { id: 'magic', name: 'Magic', badge: 'Illusionist', color: '#a855f7', light: '#e9d5ff', dark: '#581c87', desc: 'Fading invisible bags • High spin curves' }
+      { id: 'magic', name: 'Magic', badge: 'Illusionist', color: '#a855f7', light: '#e9d5ff', dark: '#581c87', desc: 'Fading invisible bags • High spin curves' },
+      { id: 'slimmy', name: 'Slimmy', badge: 'Slime Slug', color: '#eab308', light: '#fef08a', dark: '#854d0e', desc: 'Bubbly yellow bags • Frictionless slime trails' }
     ];
 
     const state = {
@@ -1111,6 +1112,7 @@
       prevPhase: 'aiming',
       isFlipped: false,
       bagsOnField: [],
+      slimeTrails: [],
       activeBag: null,
       particles: [],
       floatingTexts: [],
@@ -1223,78 +1225,232 @@
     // 16-bit Mega Man X-inspired soundtrack (each track: 32 16th-note steps = 2 bars looping)
     const MUSIC_TRACKS = {
       menu: {
-        name: 'Title Theme (X-Drive)',
+        name: 'Title Theme (16-Bit X-Drive)',
         bpm: 138,
         leadWave: 'sawtooth',
-        bassWave: 'square',
-        lead: [64,0,67,69, 71,0,69,67, 64,0,71,0, 74,0,72,71, 69,0,67,64, 62,0,64,67, 69,0,71,69, 67,0,64,0],
-        bass: [40,40,0,40, 40,40,43,40, 45,45,0,45, 45,45,48,45, 43,43,0,43, 43,43,47,43, 47,47,45,43, 40,0,43,47],
-        arp:  [52,55,59,64, 52,55,59,64, 57,60,64,69, 57,60,64,69, 55,59,62,67, 55,59,62,67, 59,62,66,71, 52,55,59,64],
-        drum: [1,0,3,0, 2,0,3,1, 1,0,3,0, 2,0,3,3, 1,0,3,0, 2,0,3,1, 1,1,3,0, 2,2,3,2]
+        bassWave: 'sawtooth',
+        lead: [
+          64,0,67,69, 71,0,69,67, 64,0,71,0, 74,0,72,71,
+          69,0,67,64, 62,0,64,67, 69,0,71,69, 67,0,64,0,
+          76,0,74,71, 72,0,71,67, 69,0,71,72, 74,0,76,74,
+          72,0,71,69, 67,0,69,71, 74,0,71,67, 64,0,0,0
+        ],
+        bass: [
+          40,40,0,40, 40,40,43,40, 45,45,0,45, 45,45,48,45,
+          43,43,0,43, 43,43,47,43, 47,47,45,43, 40,0,43,47,
+          48,48,0,48, 43,43,0,43, 45,45,0,45, 47,47,0,47,
+          48,48,45,45, 43,43,40,40, 47,47,43,43, 40,0,43,47
+        ],
+        arp: [
+          52,55,59,64, 52,55,59,64, 57,60,64,69, 57,60,64,69,
+          55,59,62,67, 55,59,62,67, 59,62,66,71, 52,55,59,64,
+          60,64,67,72, 55,59,62,67, 57,60,64,69, 59,62,66,71,
+          60,64,67,72, 55,59,62,67, 59,62,66,71, 52,55,59,64
+        ],
+        drum: [
+          1,0,3,0, 2,0,3,1, 1,0,3,0, 2,0,3,3, 1,0,3,0, 2,0,3,1, 1,1,3,0, 2,2,3,2,
+          1,0,3,1, 2,0,3,0, 1,0,3,1, 2,3,3,0, 1,0,3,1, 2,0,3,1, 1,1,2,3, 2,2,1,2
+        ]
       },
       standard: {
-        name: 'Board Arena',
+        name: 'Board Arena (16-Bit)',
         bpm: 148,
-        leadWave: 'square',
+        leadWave: 'sawtooth',
         bassWave: 'sawtooth',
-        lead: [69,0,72,74, 76,0,74,72, 69,72,74,76, 79,0,76,74, 72,0,71,69, 67,0,69,71, 72,0,74,72, 71,0,69,0],
-        bass: [45,45,45,0, 45,45,48,45, 41,41,41,0, 41,41,45,41, 43,43,43,0, 43,43,47,43, 40,40,43,45, 47,0,45,43],
-        arp:  [57,60,64,69, 57,60,64,69, 53,57,60,65, 53,57,60,65, 55,59,62,67, 55,59,62,67, 52,55,59,64, 57,60,64,69],
-        drum: [1,0,3,1, 2,0,3,0, 1,0,3,1, 2,0,3,2, 1,0,3,1, 2,0,3,0, 1,1,3,0, 2,0,3,2]
+        lead: [
+          69,0,72,74, 76,0,74,72, 69,72,74,76, 79,0,76,74,
+          72,0,71,69, 67,0,69,71, 72,0,74,72, 71,0,69,0,
+          76,0,79,81, 79,0,76,74, 72,0,74,76, 79,0,76,0,
+          81,0,79,76, 74,0,72,71, 69,0,71,72, 69,0,0,0
+        ],
+        bass: [
+          45,45,45,0, 45,45,48,45, 41,41,41,0, 41,41,45,41,
+          43,43,43,0, 43,43,47,43, 40,40,43,45, 47,0,45,43,
+          45,45,48,45, 43,43,47,43, 41,41,45,41, 48,48,43,43,
+          41,41,45,41, 43,43,47,43, 40,40,44,47, 45,0,43,40
+        ],
+        arp: [
+          57,60,64,69, 57,60,64,69, 53,57,60,65, 53,57,60,65,
+          55,59,62,67, 55,59,62,67, 52,55,59,64, 57,60,64,69,
+          57,60,64,69, 55,59,62,67, 53,57,60,65, 60,64,67,72,
+          53,57,60,65, 55,59,62,67, 52,56,59,64, 57,60,64,69
+        ],
+        drum: [
+          1,0,3,1, 2,0,3,0, 1,0,3,1, 2,0,3,2, 1,0,3,1, 2,0,3,0, 1,1,3,0, 2,0,3,2,
+          1,3,1,0, 2,3,3,1, 1,3,1,0, 2,3,2,3, 1,0,3,1, 2,0,3,1, 1,1,2,3, 2,2,3,2
+        ]
       },
       rocky: {
-        name: 'Rocky — Stone Quarry',
+        name: 'Rocky — Stone Quarry (16-Bit)',
         bpm: 132,
         leadWave: 'sawtooth',
-        bassWave: 'square',
-        lead: [50,0,50,53, 55,0,53,50, 57,0,55,53, 50,0,48,45, 50,0,50,53, 55,0,58,57, 55,53,50,48, 45,0,48,50],
-        bass: [38,38,38,0, 38,38,41,38, 43,43,43,0, 43,43,41,38, 38,38,38,0, 38,38,41,38, 45,45,43,41, 38,0,36,38],
-        arp:  [50,53,57,50, 50,53,57,50, 55,58,62,55, 55,58,62,55, 50,53,57,50, 53,57,60,53, 57,60,64,57, 50,53,57,50],
-        drum: [1,0,1,0, 2,0,3,0, 1,0,1,0, 2,0,2,3, 1,0,1,0, 2,0,3,0, 1,1,2,0, 1,2,2,2]
+        bassWave: 'sawtooth',
+        lead: [
+          50,0,50,53, 55,0,53,50, 57,0,55,53, 50,0,48,45,
+          50,0,50,53, 55,0,58,57, 55,53,50,48, 45,0,48,50,
+          62,0,60,57, 55,0,57,58, 60,0,58,57, 55,0,53,50,
+          57,0,55,53, 50,0,53,55, 57,0,58,57, 50,0,0,0
+        ],
+        bass: [
+          38,38,38,0, 38,38,41,38, 43,43,43,0, 43,43,41,38,
+          38,38,38,0, 38,38,41,38, 45,45,43,41, 38,0,36,38,
+          38,38,41,38, 46,46,43,41, 41,41,45,41, 43,43,41,38,
+          45,45,43,41, 38,38,41,43, 45,45,43,41, 38,0,36,38
+        ],
+        arp: [
+          50,53,57,50, 50,53,57,50, 55,58,62,55, 55,58,62,55,
+          50,53,57,50, 53,57,60,53, 57,60,64,57, 50,53,57,50,
+          50,53,57,62, 58,62,65,58, 53,57,60,65, 55,58,62,55,
+          57,60,64,57, 50,53,57,50, 57,60,64,57, 50,53,57,50
+        ],
+        drum: [
+          1,0,1,0, 2,0,3,0, 1,0,1,0, 2,0,2,3, 1,0,1,0, 2,0,3,0, 1,1,2,0, 1,2,2,2,
+          1,0,1,3, 2,0,3,0, 1,0,1,3, 2,3,2,0, 1,0,1,0, 2,0,3,1, 1,1,2,2, 1,2,2,2
+        ]
       },
       bouncer: {
-        name: 'Bouncer — Turbo Bounce',
+        name: 'Bouncer — Turbo Bounce (16-Bit)',
         bpm: 160,
-        leadWave: 'square',
+        leadWave: 'sawtooth',
         bassWave: 'triangle',
-        lead: [72,76,79,0, 76,79,84,0, 81,79,76,72, 74,0,76,79, 72,76,79,0, 84,81,79,76, 74,72,69,72, 74,0,72,0],
-        bass: [48,0,48,52, 55,0,52,48, 45,0,45,48, 52,0,48,45, 41,0,41,45, 48,0,45,41, 43,0,47,50, 55,50,47,43],
-        arp:  [60,64,67,72, 60,64,67,72, 57,60,64,69, 57,60,64,69, 53,57,60,65, 53,57,60,65, 55,59,62,67, 55,59,62,67],
-        drum: [1,3,3,1, 2,3,3,1, 1,3,3,1, 2,3,2,3, 1,3,3,1, 2,3,3,1, 1,1,2,3, 2,3,2,2]
+        lead: [
+          72,76,79,0, 76,79,84,0, 81,79,76,72, 74,0,76,79,
+          72,76,79,0, 84,81,79,76, 74,72,69,72, 74,0,72,0,
+          79,0,81,84, 83,0,81,79, 77,0,79,81, 79,0,76,72,
+          81,0,79,76, 74,0,76,79, 81,0,84,81, 79,0,72,0
+        ],
+        bass: [
+          48,0,48,52, 55,0,52,48, 45,0,45,48, 52,0,48,45,
+          41,0,41,45, 48,0,45,41, 43,0,47,50, 55,50,47,43,
+          48,48,52,55, 47,47,50,55, 45,45,48,53, 48,48,52,48,
+          41,41,45,48, 43,43,47,50, 45,45,48,52, 55,50,47,43
+        ],
+        arp: [
+          60,64,67,72, 60,64,67,72, 57,60,64,69, 57,60,64,69,
+          53,57,60,65, 53,57,60,65, 55,59,62,67, 55,59,62,67,
+          60,64,67,72, 59,62,67,71, 57,60,65,69, 60,64,67,72,
+          53,57,60,65, 55,59,62,67, 57,60,64,69, 55,59,62,67
+        ],
+        drum: [
+          1,3,3,1, 2,3,3,1, 1,3,3,1, 2,3,2,3, 1,3,3,1, 2,3,3,1, 1,1,2,3, 2,3,2,2,
+          1,3,1,3, 2,3,3,1, 1,3,1,3, 2,3,2,3, 1,3,3,1, 2,3,3,1, 1,1,2,3, 2,3,2,2
+        ]
       },
       iceman: {
-        name: 'Ice Man — Glacier Slide',
+        name: 'Ice Man — Glacier Slide (16-Bit)',
         bpm: 142,
         leadWave: 'triangle',
-        bassWave: 'square',
-        lead: [76,0,79,81, 83,0,81,79, 76,0,74,71, 72,0,74,76, 79,0,76,74, 71,0,72,74, 76,74,72,71, 69,0,71,0],
-        bass: [40,0,47,0, 40,43,47,43, 45,0,52,0, 45,48,52,48, 43,0,50,0, 43,47,50,47, 47,0,45,43, 40,0,47,43],
-        arp:  [64,67,71,76, 79,76,71,67, 69,72,76,81, 84,81,76,72, 67,71,74,79, 83,79,74,71, 66,71,75,78, 64,67,71,76],
-        drum: [1,0,3,3, 2,0,3,0, 1,0,3,3, 2,0,3,1, 1,0,3,3, 2,0,3,0, 1,0,3,2, 2,3,1,3]
+        bassWave: 'sawtooth',
+        lead: [
+          76,0,79,81, 83,0,81,79, 76,0,74,71, 72,0,74,76,
+          79,0,76,74, 71,0,72,74, 76,74,72,71, 69,0,71,0,
+          83,0,81,79, 76,0,79,83, 84,0,83,81, 79,0,76,0,
+          81,0,79,76, 74,0,71,69, 71,0,74,76, 76,0,0,0
+        ],
+        bass: [
+          40,0,47,0, 40,43,47,43, 45,0,52,0, 45,48,52,48,
+          43,0,50,0, 43,47,50,47, 47,0,45,43, 40,0,47,43,
+          40,43,47,43, 40,43,47,43, 48,45,43,40, 43,47,50,47,
+          45,48,52,48, 43,47,50,47, 47,45,43,41, 40,0,47,43
+        ],
+        arp: [
+          64,67,71,76, 79,76,71,67, 69,72,76,81, 84,81,76,72,
+          67,71,74,79, 83,79,74,71, 66,71,75,78, 64,67,71,76,
+          64,67,71,76, 64,67,71,76, 60,64,69,72, 67,71,74,79,
+          69,72,76,81, 67,71,74,79, 66,71,75,78, 64,67,71,76
+        ],
+        drum: [
+          1,0,3,3, 2,0,3,0, 1,0,3,3, 2,0,3,1, 1,0,3,3, 2,0,3,0, 1,0,3,2, 2,3,1,3,
+          1,0,3,1, 2,0,3,3, 1,0,3,1, 2,0,3,2, 1,0,3,3, 2,0,3,1, 1,1,2,3, 2,3,1,3
+        ]
       },
       blob: {
-        name: 'The Blob — Acid Lab',
+        name: 'The Blob — Acid Lab (16-Bit)',
         bpm: 146,
         leadWave: 'sawtooth',
         bassWave: 'sawtooth',
-        lead: [61,0,64,61, 67,0,64,61, 60,0,63,60, 66,0,63,60, 61,64,67,70, 69,0,67,64, 63,0,61,60, 58,0,61,0],
-        bass: [37,37,40,37, 43,37,40,37, 36,36,39,36, 42,36,39,36, 37,37,40,37, 44,43,40,37, 39,39,37,36, 34,34,36,37],
-        arp:  [49,52,55,58, 49,52,55,58, 48,51,54,57, 48,51,54,57, 49,52,55,58, 52,55,58,61, 51,54,57,60, 49,52,55,58],
-        drum: [1,0,1,3, 2,0,3,1, 1,0,1,3, 2,3,2,0, 1,0,1,3, 2,0,3,1, 1,1,2,3, 2,2,1,2]
+        lead: [
+          61,0,64,61, 67,0,64,61, 60,0,63,60, 66,0,63,60,
+          61,64,67,70, 69,0,67,64, 63,0,61,60, 58,0,61,0,
+          73,0,70,67, 64,0,67,70, 72,0,69,66, 63,0,66,69,
+          73,70,67,64, 61,0,64,67, 66,0,63,60, 61,0,0,0
+        ],
+        bass: [
+          37,37,40,37, 43,37,40,37, 36,36,39,36, 42,36,39,36,
+          37,37,40,37, 44,43,40,37, 39,39,37,36, 34,34,36,37,
+          37,40,43,40, 37,40,43,40, 36,39,42,39, 36,39,42,39,
+          37,40,43,46, 44,43,40,37, 39,39,37,36, 37,0,36,34
+        ],
+        arp: [
+          49,52,55,58, 49,52,55,58, 48,51,54,57, 48,51,54,57,
+          49,52,55,58, 52,55,58,61, 51,54,57,60, 49,52,55,58,
+          49,52,55,58, 52,55,58,61, 48,51,54,57, 51,54,57,60,
+          49,52,55,58, 52,55,58,61, 51,54,57,60, 49,52,55,58
+        ],
+        drum: [
+          1,0,1,3, 2,0,3,1, 1,0,1,3, 2,3,2,0, 1,0,1,3, 2,0,3,1, 1,1,2,3, 2,2,1,2,
+          1,3,1,0, 2,3,3,1, 1,3,1,0, 2,3,2,0, 1,0,1,3, 2,0,3,1, 1,1,2,3, 2,2,1,2
+        ]
       },
       magic: {
-        name: 'Magic — Mystic Illusion',
+        name: 'Magic — Mystic Illusion (16-Bit)',
         bpm: 140,
         leadWave: 'triangle',
         bassWave: 'sawtooth',
-        lead: [66,0,69,73, 74,0,73,69, 66,0,71,73, 76,0,74,73, 71,0,69,66, 65,0,69,71, 73,0,76,74, 73,0,69,0],
-        bass: [42,0,42,45, 49,0,45,42, 47,0,47,50, 54,0,50,47, 45,0,45,49, 52,0,49,45, 41,0,44,49, 53,49,44,41],
-        arp:  [54,57,61,66, 54,57,61,66, 59,62,66,71, 59,62,66,71, 57,61,64,69, 57,61,64,69, 53,56,61,65, 54,57,61,66],
-        drum: [1,0,3,3, 2,0,3,0, 1,0,3,1, 2,3,3,0, 1,0,3,3, 2,0,3,0, 1,1,2,3, 2,0,3,2]
+        lead: [
+          66,0,69,73, 74,0,73,69, 66,0,71,73, 76,0,74,73,
+          71,0,69,66, 65,0,69,71, 73,0,76,74, 73,0,69,0,
+          78,0,76,73, 74,0,73,71, 69,0,73,76, 78,0,81,78,
+          76,0,74,73, 71,0,69,66, 68,0,71,73, 66,0,0,0
+        ],
+        bass: [
+          42,0,42,45, 49,0,45,42, 47,0,47,50, 54,0,50,47,
+          45,0,45,49, 52,0,49,45, 41,0,44,49, 53,49,44,41,
+          42,45,49,45, 47,50,54,50, 45,49,52,49, 42,45,49,45,
+          47,50,54,50, 45,49,52,49, 41,44,49,44, 42,0,41,40
+        ],
+        arp: [
+          54,57,61,66, 54,57,61,66, 59,62,66,71, 59,62,66,71,
+          57,61,64,69, 57,61,64,69, 53,56,61,65, 54,57,61,66,
+          54,57,61,66, 59,62,66,71, 57,61,64,69, 54,57,61,66,
+          59,62,66,71, 57,61,64,69, 53,56,61,65, 54,57,61,66
+        ],
+        drum: [
+          1,0,3,3, 2,0,3,0, 1,0,3,1, 2,3,3,0, 1,0,3,3, 2,0,3,0, 1,1,2,3, 2,0,3,2,
+          1,0,3,1, 2,0,3,3, 1,0,3,1, 2,3,3,0, 1,0,3,3, 2,0,3,1, 1,1,2,3, 2,2,3,2
+        ]
+      },
+      slimmy: {
+        name: 'Slimmy — Goo Groove (16-Bit)',
+        bpm: 136,
+        leadWave: 'sawtooth',
+        bassWave: 'sawtooth',
+        lead: [
+          62,0,65,67, 70,0,67,65, 62,0,67,69, 72,0,69,67,
+          65,0,67,70, 74,0,70,67, 69,0,67,65, 62,0,65,0,
+          74,0,72,70, 67,0,70,74, 77,0,74,72, 70,0,67,0,
+          72,0,70,67, 65,0,67,69, 70,0,69,67, 62,0,0,0
+        ],
+        bass: [
+          38,38,0,41, 43,0,41,38, 38,38,0,43, 45,0,43,38,
+          41,41,0,43, 46,0,43,41, 45,0,43,41, 38,0,36,38,
+          38,41,43,41, 38,41,43,41, 46,43,41,38, 43,46,48,46,
+          41,43,46,43, 45,43,41,38, 43,41,38,36, 38,0,41,43
+        ],
+        arp: [
+          50,53,57,62, 55,58,62,67, 50,53,57,62, 57,60,64,69,
+          53,57,60,65, 58,62,65,70, 57,60,64,69, 50,53,57,62,
+          50,55,58,62, 55,58,62,67, 58,62,65,70, 55,58,62,67,
+          53,57,60,65, 57,60,64,69, 58,62,65,70, 50,53,57,62
+        ],
+        drum: [
+          1,0,3,1, 2,0,3,0, 1,3,0,1, 2,0,3,2, 1,0,3,1, 2,0,3,0, 1,1,2,3, 2,0,3,2,
+          1,0,3,3, 2,0,3,1, 1,0,3,3, 2,3,2,0, 1,0,3,1, 2,0,3,1, 1,1,2,3, 2,2,1,2
+        ]
       }
     };
 
-    const MULTIPLAYER_TRACK_POOL = ['standard', 'rocky', 'bouncer', 'iceman', 'blob', 'magic'];
+    const MULTIPLAYER_TRACK_POOL = ['standard', 'rocky', 'bouncer', 'iceman', 'blob', 'magic', 'slimmy'];
 
     function ensureAudio() {
       try {
@@ -1332,19 +1488,39 @@
       return shuffleBag.pop();
     }
 
-    function playChipNote(midi, wave, dur, vol, dest) {
+    function playChipNote(midi, wave, dur, vol, dest, isLead = false) {
       if (!audioCtx || !midi || !dest) return;
       const now = audioCtx.currentTime;
+      const freq = midiToFreq(midi);
       const o = audioCtx.createOscillator();
+      const filter = audioCtx.createBiquadFilter();
       const g = audioCtx.createGain();
       o.type = wave;
-      o.frequency.setValueAtTime(midiToFreq(midi), now);
+      o.frequency.setValueAtTime(freq, now);
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(isLead ? Math.min(4800, freq * 5.2) : Math.min(2600, freq * 4.0), now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(400, freq * 1.6), now + dur);
       g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(vol, now + 0.008);
+      g.gain.linearRampToValueAtTime(vol, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(vol * 0.65, now + Math.min(dur * 0.4, 0.08));
       g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      o.connect(g).connect(dest);
+      o.connect(filter).connect(g).connect(dest);
       o.start(now);
-      o.stop(now + dur + 0.015);
+      o.stop(now + dur + 0.02);
+
+      // Add subtle detuned 16-bit chorus voice for lead notes
+      if (isLead) {
+        const o2 = audioCtx.createOscillator();
+        const g2 = audioCtx.createGain();
+        o2.type = 'triangle';
+        o2.frequency.setValueAtTime(freq * 1.0035, now);
+        g2.gain.setValueAtTime(0.001, now);
+        g2.gain.linearRampToValueAtTime(vol * 0.38, now + 0.014);
+        g2.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o2.connect(filter);
+        o2.start(now);
+        o2.stop(now + dur + 0.02);
+      }
     }
 
     function playChipDrum(type, dest) {
@@ -1381,13 +1557,13 @@
       const track = MUSIC_TRACKS[currentTrackId];
       if (!track) return;
       const stepDur = (60 / track.bpm) / 4;
-      const i = musicStep % 32;
-      if (track.lead[i]) playChipNote(track.lead[i], track.leadWave, stepDur * 1.6, 0.22, musicGainNode);
-      if (track.bass[i]) playChipNote(track.bass[i], track.bassWave, stepDur * 0.9, 0.24, musicGainNode);
-      if (track.arp[i])  playChipNote(track.arp[i], 'triangle', stepDur * 0.75, 0.11, musicGainNode);
+      const i = musicStep % 64;
+      if (track.lead[i]) playChipNote(track.lead[i], track.leadWave, stepDur * 1.65, 0.20, musicGainNode, true);
+      if (track.bass[i]) playChipNote(track.bass[i], track.bassWave, stepDur * 0.92, 0.22, musicGainNode, false);
+      if (track.arp[i])  playChipNote(track.arp[i], 'triangle', stepDur * 0.78, 0.10, musicGainNode, false);
       if (track.drum[i]) playChipDrum(track.drum[i], musicGainNode);
       musicStep += 1;
-      if (shuffleMode && musicStep % 32 === 0) {
+      if (shuffleMode && musicStep % 64 === 0) {
         shuffleLoopsPlayed += 1;
         if (shuffleLoopsPlayed >= 2) {
           shuffleLoopsPlayed = 0;
@@ -1863,6 +2039,9 @@
       if (type === 'blob') {
         return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="24" height="24" rx="11" fill="#22c55e" stroke="#052e16" stroke-width="2.5"/><circle cx="11.5" cy="11.5" r="2.8" fill="rgba(220,252,231,0.65)"/><circle cx="20.5" cy="19.5" r="1.8" fill="rgba(220,252,231,0.65)"/></svg>`;
       }
+      if (type === 'slimmy') {
+        return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="24" height="24" rx="8" fill="#eab308" stroke="#854d0e" stroke-width="2.5"/><circle cx="11" cy="11" r="3" fill="#fef08a"/><circle cx="20" cy="14" r="2.2" fill="#fef08a"/><circle cx="14" cy="21" r="2.5" fill="#fef9c3"/></svg>`;
+      }
       if (type === 'magic') {
         return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="24" height="24" rx="5" fill="#7e22ce" stroke="#e5e7eb" stroke-width="2.5"/><path d="M16 8 L17.8 13.8 L23.5 16 L17.8 18.2 L16 24 L14.2 18.2 L8.5 16 L14.2 13.8 Z" fill="#f8fafc"/></svg>`;
       }
@@ -1884,7 +2063,7 @@
       }
       specialBagBtn.innerHTML = getBagIconSVG(state.selectedBagType);
       specialBagBtn.classList.toggle('depleted', state.specialBagsLeft <= 0);
-      const borderMap = { regular: '#93c5fd', rocky: '#d1d5db', bouncer: '#fca5a5', iceman: '#a5f3fc', blob: '#86efac', magic: '#e9d5ff' };
+      const borderMap = { regular: '#93c5fd', rocky: '#d1d5db', bouncer: '#fca5a5', iceman: '#a5f3fc', blob: '#86efac', magic: '#e9d5ff', slimmy: '#fef08a' };
       specialBagBtn.style.borderColor = state.specialBagsLeft <= 0 ? '#64748b' : (borderMap[state.selectedBagType] || '#93c5fd');
     }
 
@@ -2048,6 +2227,26 @@
         launchBagAtTarget(bag, holeX, holeY, arch, 0.91, 1.0);
         bag.spin = side * (0.75 + Math.random() * 0.25);
         bag.vAngle = bag.spin * 18;
+      } else if (ai.id === 'slimmy') {
+        const { boardY, boardH } = state.layout;
+        if (thrownCount === 0) {
+          state.slimmyTwoFinisherRound = Math.random() < 0.35;
+          state.slimmyFirstSide = Math.random() < 0.5 ? -1 : 1;
+        }
+        const slimeThrowsCount = state.slimmyTwoFinisherRound ? 2 : 3;
+
+        if (thrownCount < slimeThrowsCount) {
+          // First two throws: aim just left/right of the hole, sometimes straight at the hole
+          const isStraightShot = Math.random() < 0.30;
+          const side = (thrownCount === 0) ? state.slimmyFirstSide : (thrownCount === 1 ? -state.slimmyFirstSide : 0);
+          const sideOffset = isStraightShot ? 0 : side * (holeR + bagSize * 0.38);
+          const laneX = holeX + sideOffset;
+          const targetY = boardY + boardH * 0.76;
+          launchBagAtTarget(bag, laneX, targetY, 'low', 0.92, 0.88);
+        } else {
+          // Finisher: very accurate high-arch shot right at the hole
+          launchBagAtTarget(bag, holeX, holeY, 'high', 0.98, 1.0);
+        }
       }
     }
 
@@ -2099,6 +2298,7 @@
       state.roundScored = false;
       state.lastScorer = 1;
       state.bagsOnField = [];
+      state.slimeTrails = [];
       state.particles = [];
       state.floatingTexts = [];
       state.flickPower = 0.60;
@@ -2304,6 +2504,7 @@
       state.round += 1;
       state.bagsLeft = { 1: CONFIG.BAGS_PER_PLAYER, 2: CONFIG.BAGS_PER_PLAYER };
       state.bagsOnField = [];
+      state.slimeTrails = [];
       state.currentPlayer = state.lastScorer || 1;
       if (state.mode === 'online') {
         state.online.activePlayerId = pickNextOnlinePlayerId(state.currentPlayer);
@@ -2558,6 +2759,21 @@
           <path d="M36 68 Q43 74 50 68 Q57 74 64 68" fill="none" stroke="#dcfce7" stroke-width="4" stroke-linecap="round"/>
         </svg>`;
       }
+      if (id === 'slimmy') {
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <line x1="36" y1="30" x2="28" y2="12" stroke="#eab308" stroke-width="5" stroke-linecap="round"/>
+          <line x1="64" y1="30" x2="72" y2="12" stroke="#eab308" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="28" cy="12" r="7" fill="#fef08a" stroke="#854d0e" stroke-width="3"/>
+          <circle cx="72" cy="12" r="7" fill="#fef08a" stroke="#854d0e" stroke-width="3"/>
+          <circle cx="28" cy="12" r="2.5" fill="#0f172a"/>
+          <circle cx="72" cy="12" r="2.5" fill="#0f172a"/>
+          <path d="M22 72 Q18 34 50 32 Q82 34 78 72 Q82 86 50 84 Q18 86 22 72 Z" fill="#eab308" stroke="#854d0e" stroke-width="5"/>
+          <circle cx="34" cy="48" r="5" fill="#fef9c3" opacity="0.7"/>
+          <circle cx="66" cy="54" r="4" fill="#fef9c3" opacity="0.7"/>
+          <rect x="30" y="54" width="40" height="14" rx="7" fill="#1e293b"/>
+          <path d="M36 61 Q50 66 64 61" fill="none" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>`;
+      }
       if (id === 'magic') {
         return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           <rect x="26" y="10" width="48" height="24" rx="4" fill="#1e1b4b" stroke="#e2e8f0" stroke-width="3.5"/>
@@ -2581,7 +2797,7 @@
       mmxGridEl.innerHTML = '';
 
       // 3x3 layout: 0=Rocky, 1=Bouncer, 2=Coming Soon, 3=Ice Man, 4=Center Logo, 5=The Blob, 6..8=Coming Soon
-      const slots = [0, 1, 4, 2, 'center', 3, null, null, null];
+      const slots = [0, 1, 4, 2, 'center', 3, 5, null, null];
       slots.forEach((slot) => {
         const cell = document.createElement('button');
         cell.type = 'button';
@@ -3041,9 +3257,25 @@
           }
 
           const spinSlideBonus = Math.min(0.03, Math.abs(bag.spin || 0) * 0.025);
-          const iceFrictionBonus = bag.aiType === 'iceman' ? 0.055 : 0;
+          // Check if bag is currently sliding over a slime trail
+          let onSlimeTrail = false;
+          for (let s = 0; s < state.slimeTrails.length; s++) {
+            const tr = state.slimeTrails[s];
+            if (Math.hypot(bag.x - tr.x, bag.y - tr.y) < tr.r + bag.size * 0.28) {
+              onSlimeTrail = true;
+              break;
+            }
+          }
+          if (bag.aiType === 'slimmy' && Math.hypot(bag.vx, bag.vy) > 18) {
+            const last = state.slimeTrails[state.slimeTrails.length - 1];
+            if (!last || Math.hypot(bag.x - last.x, bag.y - last.y) > bag.size * 0.26) {
+              state.slimeTrails.push({ x: bag.x, y: bag.y, r: bag.size * 0.34 });
+            }
+          }
+          const iceFrictionBonus = bag.aiType === 'iceman' ? 0.055 : (bag.aiType === 'slimmy' ? 0.024 : 0);
           const lowSlideFrictionBonus = bag.lowInitialSlideBoost ? 0.055 : 0;
-          const friction = Math.max(0.68, Math.min(0.98, state.boardFriction - meta.frictionDrop + spinSlideBonus + iceFrictionBonus + lowSlideFrictionBonus));
+          const slimeTrailFriction = (bag.arch === 'high') ? 0.82 : 0.968;
+          const friction = onSlimeTrail ? slimeTrailFriction : Math.max(0.68, Math.min(0.98, state.boardFriction - meta.frictionDrop + spinSlideBonus + iceFrictionBonus + lowSlideFrictionBonus));
           const f = Math.pow(friction, dt * 60);
           bag.vx *= f; bag.vy *= f; bag.vAngle *= f;
 
@@ -3175,6 +3407,14 @@
         for (let i = 0; i < 10; i++) {
           ctx.beginPath(); ctx.arc((i * 97) % width, (i * 149) % height, 18 + (i % 4) * 10, 0, Math.PI * 2); ctx.fill();
         }
+      } else if (aiId === 'slimmy') {
+        const g = ctx.createLinearGradient(0, 0, 0, height);
+        g.addColorStop(0, '#713f12'); g.addColorStop(0.55, '#422006'); g.addColorStop(1, '#1c1917');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = 'rgba(254,240,138,0.14)';
+        for (let i = 0; i < 14; i++) {
+          ctx.beginPath(); ctx.arc((i * 83) % width, (i * 127) % height, 10 + (i % 4) * 7, 0, Math.PI * 2); ctx.fill();
+        }
       } else if (aiId === 'magic') {
         const g = ctx.createLinearGradient(0, 0, 0, height);
         g.addColorStop(0, '#3b0764'); g.addColorStop(0.55, '#1e1b4b'); g.addColorStop(1, '#09090b');
@@ -3197,7 +3437,8 @@
         bouncer: { frame: '#450a0a', c1: '#fca5a5', c2: '#ef4444', c3: '#b91c1c', border: '#fef08a', radius: 24 },
         iceman:  { frame: '#0c4a6e', c1: '#e0f2fe', c2: '#7dd3fc', c3: '#0284c7', border: '#ffffff', radius: 14 },
         blob:    { frame: '#052e16', c1: '#bbf7d0', c2: '#4ade80', c3: '#15803d', border: '#a3e635', radius: 30 },
-        magic:   { frame: '#09090b', c1: '#581c87', c2: '#3b0764', c3: '#1e1b4b', border: '#e2e8f0', radius: 10 }
+        magic:   { frame: '#09090b', c1: '#581c87', c2: '#3b0764', c3: '#1e1b4b', border: '#e2e8f0', radius: 10 },
+        slimmy:  { frame: '#422006', c1: '#fef08a', c2: '#facc15', c3: '#ca8a04', border: '#713f12', radius: 22 }
       };
       const t = (aiId && themes[aiId]) ? themes[aiId] : null;
       const r = t ? t.radius : 10;
@@ -3293,6 +3534,15 @@
         ctx.fillStyle = 'rgba(220,252,231,0.55)';
         ctx.beginPath(); ctx.arc(-half * 0.28, -half * 0.25, size * 0.11, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(half * 0.25, half * 0.18, size * 0.07, 0, Math.PI * 2); ctx.fill();
+      } else if (bag.aiType === 'slimmy') {
+        const grad = ctx.createRadialGradient(-half * 0.25, -half * 0.25, size * 0.08, 0, 0, half * 1.1);
+        grad.addColorStop(0, '#fef9c3'); grad.addColorStop(0.45, '#eab308'); grad.addColorStop(1, '#854d0e');
+        ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.34); ctx.fill();
+        ctx.strokeStyle = '#713f12'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = 'rgba(254,249,195,0.75)';
+        ctx.beginPath(); ctx.arc(-half * 0.3, -half * 0.28, size * 0.11, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(half * 0.24, -half * 0.05, size * 0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-half * 0.05, half * 0.28, size * 0.09, 0, Math.PI * 2); ctx.fill();
       } else if (bag.aiType === 'magic') {
         const grad = ctx.createLinearGradient(-half, -half, half, half);
         grad.addColorStop(0, '#e9d5ff'); grad.addColorStop(0.4, '#7e22ce'); grad.addColorStop(1, '#1e1b4b');
@@ -3342,6 +3592,14 @@
       ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 3; ctx.setLineDash([10, 10]);
       ctx.beginPath(); ctx.moveTo(width * 0.14, spawnY - 36); ctx.lineTo(width * 0.86, spawnY - 36); ctx.stroke(); ctx.restore();
       drawBoard();
+      if (state.slimeTrails.length > 0) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.42)';
+        state.slimeTrails.forEach(tr => {
+          ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.restore();
+      }
       state.bagsOnField.filter(b => !b.inAir).forEach(drawBeanBag);
       state.bagsOnField.filter(b => b.inAir).forEach(drawBeanBag);
       if (state.activeBag && state.phase === 'aiming') drawBeanBag(state.activeBag);
