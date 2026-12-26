@@ -995,9 +995,9 @@
         <div class="slide-control">
           <div class="slide-header">
             <span>Music Volume</span>
-            <span id="music-vol-label" class="slide-badge">60%</span>
+            <span id="music-vol-label" class="slide-badge">0%</span>
           </div>
-          <input id="music-vol-slider" class="vol-range" type="range" min="0" max="100" value="60" />
+          <input id="music-vol-slider" class="vol-range" type="range" min="0" max="100" value="0" />
         </div>
 
         <div class="slide-control">
@@ -1084,7 +1084,10 @@
       { id: 'iceman', name: 'Ice Man', badge: 'Frost Slide', color: '#06b6d4', light: '#a5f3fc', dark: '#155e75', desc: 'Ice cube bags • +50% slide • +25% push' },
       { id: 'blob', name: 'The Blob', badge: 'Ooze Boss', color: '#22c55e', light: '#86efac', dark: '#166534', desc: '10% bigger ooze • Zero slide • Sticky trap' },
       { id: 'magic', name: 'Magic', badge: 'Illusionist', color: '#a855f7', light: '#e9d5ff', dark: '#581c87', desc: 'Fading invisible bags • High spin curves' },
-      { id: 'slimmy', name: 'Slimmy', badge: 'Slime Slug', color: '#eab308', light: '#fef08a', dark: '#854d0e', desc: 'Bubbly yellow bags • Frictionless slime trails' }
+      { id: 'slimmy', name: 'Slimey', badge: 'Slime Slug', color: '#eab308', light: '#fef08a', dark: '#854d0e', desc: 'Bubbly yellow bags • Frictionless slime trails' },
+      { id: 'gravitron', name: 'Gravitron', badge: 'Magnet Bot', color: '#dc2626', light: '#d1d5db', dark: '#111827', desc: 'Magnetic bags • One-time pull pulse on land' },
+      { id: 'hooker', name: 'Hooker', badge: 'Spin Queen', color: '#ec4899', light: '#fbcfe8', dark: '#831843', desc: 'Dollar bills • Air hook • Big spin kick' },
+      { id: 'bossx', name: 'X', badge: 'Final Boss', color: '#9ca3af', light: '#e5e7eb', dark: '#111827', desc: 'All styles • Strategic AI • Gray bags' }
     ];
 
     const state = {
@@ -1093,6 +1096,10 @@
       defeatedAIs: {},          // { rocky: true, ... }
       selectedBagType: 'regular', // 'regular' | 'rocky' | 'bouncer' | 'iceman' | 'blob'
       specialBagsLeft: 3,       // 3 special bags per 1P game
+      specialBagsLeftByPlayer: { 1: 3, 2: 3 },
+      specialBagsEnabled2P: false,
+      enabledSpecialBags: { rocky: true, bouncer: true, iceman: true, blob: true, magic: true, slimmy: true, gravitron: true, hooker: true },
+      lives: 3,
       aiDifficulty: 'medium',   // 'easy' | 'medium' | 'hard'
       aiThrowTimer: null,
       phase: 'menu',            // 'menu' | 'aiming' | 'flying' | 'settling' | 'handoff' | 'gameover'
@@ -1106,13 +1113,14 @@
       flickPower: 0.60,
       throwArch: 'low',         // 'low' | 'regular' | 'high'
       muted: false,
-      musicVolume: 0.60,
+      musicVolume: 0.0,
       sfxVolume: 0.80,
       paused: false,
       prevPhase: 'aiming',
       isFlipped: false,
       bagsOnField: [],
       slimeTrails: [],
+      pulseWaves: [],
       activeBag: null,
       particles: [],
       floatingTexts: [],
@@ -1421,7 +1429,7 @@
         ]
       },
       slimmy: {
-        name: 'Slimmy — Goo Groove (16-Bit)',
+        name: 'Slimey — Goo Groove (16-Bit)',
         bpm: 136,
         leadWave: 'sawtooth',
         bassWave: 'sawtooth',
@@ -1447,10 +1455,38 @@
           1,0,3,1, 2,0,3,0, 1,3,0,1, 2,0,3,2, 1,0,3,1, 2,0,3,0, 1,1,2,3, 2,0,3,2,
           1,0,3,3, 2,0,3,1, 1,0,3,3, 2,3,2,0, 1,0,3,1, 2,0,3,1, 1,1,2,3, 2,2,1,2
         ]
+      },
+      gravitron: {
+        name: 'Gravitron — Magnetic Core (16-Bit)',
+        bpm: 152,
+        leadWave: 'sawtooth',
+        bassWave: 'sawtooth',
+        lead: [
+          57,0,60,64, 63,0,60,57, 56,0,59,62, 64,0,62,59,
+          57,0,64,69, 68,0,64,60, 62,0,60,57, 59,0,56,0,
+          69,0,68,64, 65,0,64,60, 62,0,60,57, 59,0,62,64,
+          69,68,64,60, 62,0,60,59, 57,0,56,57, 57,0,0,0
+        ],
+        bass: [
+          33,33,0,33, 36,33,39,33, 32,32,0,32, 35,32,38,32,
+          33,33,36,33, 40,36,33,32, 38,38,36,33, 35,35,32,33,
+          33,33,36,39, 40,36,33,30, 38,38,35,32, 35,38,40,38,
+          33,36,40,36, 38,36,33,32, 33,33,32,31, 33,0,36,32
+        ],
+        arp: [
+          45,48,52,57, 45,48,51,57, 44,47,50,56, 44,47,50,56,
+          45,48,52,57, 48,52,56,60, 50,53,57,62, 44,47,50,56,
+          45,48,52,57, 48,52,56,60, 50,53,57,62, 47,50,56,59,
+          45,48,52,57, 50,53,57,62, 47,50,56,59, 45,48,52,57
+        ],
+        drum: [
+          1,1,3,1, 2,0,3,1, 1,1,3,1, 2,3,2,1, 1,1,3,1, 2,0,3,1, 1,1,2,3, 2,2,1,2,
+          1,3,1,1, 2,3,3,1, 1,3,1,1, 2,3,2,3, 1,1,3,1, 2,0,3,1, 1,1,2,3, 2,2,1,2
+        ]
       }
     };
 
-    const MULTIPLAYER_TRACK_POOL = ['standard', 'rocky', 'bouncer', 'iceman', 'blob', 'magic', 'slimmy'];
+    const MULTIPLAYER_TRACK_POOL = ['standard', 'rocky', 'bouncer', 'iceman', 'blob', 'magic', 'slimmy', 'gravitron'];
 
     function ensureAudio() {
       try {
@@ -1623,6 +1659,54 @@
         o.frequency.setValueAtTime(160, now); o.frequency.exponentialRampToValueAtTime(52, now + 0.11);
         const g = audioCtx.createGain(); g.gain.setValueAtTime(Math.min(0.42, 0.28 * intensity), now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
         o.connect(g).connect(sfxGainNode); o.start(now); o.stop(now + 0.13);
+      } catch (_) {}
+    }
+
+    function playBoom() {
+      if (state.muted || !audioCtx || !sfxGainNode) return;
+      try {
+        const now = audioCtx.currentTime;
+        const o = audioCtx.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(115, now); o.frequency.exponentialRampToValueAtTime(28, now + 0.28);
+        const g = audioCtx.createGain(); g.gain.setValueAtTime(0.65, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
+        o.connect(g).connect(sfxGainNode); o.start(now); o.stop(now + 0.32);
+      } catch (_) {}
+    }
+
+    function playBallBounce() {
+      if (state.muted || !audioCtx || !sfxGainNode) return;
+      try {
+        const now = audioCtx.currentTime;
+        const o = audioCtx.createOscillator(); o.type = 'sine';
+        o.frequency.setValueAtTime(220, now); o.frequency.exponentialRampToValueAtTime(340, now + 0.045); o.frequency.exponentialRampToValueAtTime(140, now + 0.12);
+        const g = audioCtx.createGain(); g.gain.setValueAtTime(0.32, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+        o.connect(g).connect(sfxGainNode); o.start(now); o.stop(now + 0.14);
+      } catch (_) {}
+    }
+
+    function playPlop() {
+      if (state.muted || !audioCtx || !sfxGainNode) return;
+      try {
+        const now = audioCtx.currentTime;
+        const o = audioCtx.createOscillator(); o.type = 'triangle';
+        o.frequency.setValueAtTime(320, now); o.frequency.exponentialRampToValueAtTime(110, now + 0.085);
+        const g = audioCtx.createGain(); g.gain.setValueAtTime(0.36, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.10);
+        o.connect(g).connect(sfxGainNode); o.start(now); o.stop(now + 0.11);
+      } catch (_) {}
+    }
+
+    function playSquish() {
+      if (state.muted || !audioCtx || !sfxGainNode) return;
+      try {
+        const now = audioCtx.currentTime;
+        const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.14), audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+        const n = audioCtx.createBufferSource(); n.buffer = buf;
+        const f = audioCtx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 6;
+        f.frequency.setValueAtTime(750, now); f.frequency.exponentialRampToValueAtTime(220, now + 0.13);
+        const g = audioCtx.createGain(); g.gain.setValueAtTime(0.42, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        n.connect(f).connect(g).connect(sfxGainNode); n.start(now);
       } catch (_) {}
     }
 
@@ -2045,6 +2129,12 @@
       if (type === 'magic') {
         return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="24" height="24" rx="5" fill="#7e22ce" stroke="#e5e7eb" stroke-width="2.5"/><path d="M16 8 L17.8 13.8 L23.5 16 L17.8 18.2 L16 24 L14.2 18.2 L8.5 16 L14.2 13.8 Z" fill="#f8fafc"/></svg>`;
       }
+      if (type === 'gravitron') {
+        return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="24" height="24" rx="5" fill="#374151" stroke="#111827" stroke-width="2.5"/><path d="M10 10 v7 a6 6 0 0 0 12 0 v-7" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="butt"/><rect x="8" y="8" width="4" height="4" fill="#d1d5db"/><rect x="20" y="8" width="4" height="4" fill="#d1d5db"/></svg>`;
+      }
+      if (type === 'hooker') {
+        return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="3" width="26" height="26" rx="7" fill="#db2777" stroke="#fbcfe8" stroke-width="2.2"/><path d="M5 5 L27 27 M27 5 L5 27 M16 3 L29 16 L16 29 L3 16 Z" stroke="#09090b" stroke-width="1.6" fill="none"/><circle cx="16" cy="16" r="4.5" fill="#fdf2f8"/></svg>`;
+      }
       return `<svg width="26" height="26" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><rect x="4" y="4" width="24" height="24" rx="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="2.5"/><rect x="8" y="8" width="16" height="16" rx="2.5" fill="none" stroke="#dbeafe" stroke-width="1.6" stroke-dasharray="3,2"/></svg>`;
     }
 
@@ -2063,7 +2153,7 @@
       }
       specialBagBtn.innerHTML = getBagIconSVG(state.selectedBagType);
       specialBagBtn.classList.toggle('depleted', state.specialBagsLeft <= 0);
-      const borderMap = { regular: '#93c5fd', rocky: '#d1d5db', bouncer: '#fca5a5', iceman: '#a5f3fc', blob: '#86efac', magic: '#e9d5ff', slimmy: '#fef08a' };
+      const borderMap = { regular: '#93c5fd', rocky: '#d1d5db', bouncer: '#fca5a5', iceman: '#a5f3fc', blob: '#86efac', magic: '#e9d5ff', slimmy: '#fef08a', gravitron: '#dc2626', hooker: '#ec4899' };
       specialBagBtn.style.borderColor = state.specialBagsLeft <= 0 ? '#64748b' : (borderMap[state.selectedBagType] || '#93c5fd');
     }
 
@@ -2081,6 +2171,8 @@
       return {
         player,
         aiType: effectiveAiType,
+        isGray: !!(ai && ai.id === 'bossx'),
+        hasMagicPower: !!(ai && ai.id === 'bossx' && state.scores[1] >= 7),
         x: state.layout.spawnX,
         y: state.layout.spawnY,
         z: 0, vx: 0, vy: 0, vz: 0,
@@ -2104,7 +2196,7 @@
       const adjAccuracy = Math.max(0.10, accuracy * diffMult);
       // Add inaccuracy scatter based on adjusted accuracy (1.0 = exact)
       const spread = (1 - adjAccuracy) * state.layout.boardW * 0.62;
-      const tx = targetX + (Math.random() * 2 - 1) * spread;
+      let tx = targetX + (Math.random() * 2 - 1) * spread;
       let ty = targetY + (Math.random() * 2 - 1) * spread;
 
       // Chance for AI to undershoot or overshoot the board (short or far, not wildly off)
@@ -2117,6 +2209,15 @@
         } else {
           ty = boardY - (0.04 + Math.random() * 0.10) * boardH;
         }
+      }
+
+      const isBossX = (bag.player === 2 && state.mode === '1p' && AI_OPPONENTS[state.aiIndex]?.id === 'bossx');
+      if (isBossX) {
+        const { boardX, boardY, boardW, boardH } = state.layout;
+        const padX = bag.size * 0.55;
+        const padY = bag.size * 0.55;
+        tx = Math.max(boardX + padX, Math.min(boardX + boardW - padX, tx));
+        ty = Math.max(boardY + padY, Math.min(boardY + boardH - padY, ty));
       }
 
       const dx = tx - bag.x;
@@ -2140,9 +2241,11 @@
       bag.inAir = true;
 
       state.bagsOnField.forEach(b => {
-        if (b.aiType === 'magic' && b.player !== bag.player) {
+        const bIsMagic = b.aiType === 'magic' || b.hasMagicPower;
+        const bagIsMagic = bag.aiType === 'magic' || bag.hasMagicPower;
+        if (bIsMagic && b.player !== bag.player) {
           b.magicTargetAlpha = 1.0; // AI threw -> player's magic bags reappear
-        } else if (b.aiType === 'magic' && b.player === bag.player && bag.aiType === 'magic') {
+        } else if (bIsMagic && b.player === bag.player && bagIsMagic) {
           b.magicTargetAlpha = 0.0; // Magic AI threw next bag -> fade out
         }
       });
@@ -2247,6 +2350,105 @@
           // Finisher: very accurate high-arch shot right at the hole
           launchBagAtTarget(bag, holeX, holeY, 'high', 0.98, 1.0);
         }
+      } else if (ai.id === 'gravitron') {
+        const { boardW } = state.layout;
+        // Find a player bag close to the hole
+        const nearHoleBag = state.bagsOnField.find(b =>
+          b.player === 1 && !b.inHole && !b.inAir && isPointOnBoard(b.x, b.y) &&
+          Math.hypot(b.x - holeX, b.y - holeY) < holeR + bagSize * 1.15 &&
+          !(b.aiType === 'magic' && b.magicAlpha < 0.35)
+        );
+        if (nearHoleBag) {
+          // Throw to the left or right of the player's bag to pull it away from the hole
+          const side = nearHoleBag.x >= holeX ? 1 : -1;
+          const pullDist = bagSize * 0.72;
+          const targetX = Math.max(state.layout.boardX + bagSize * 0.5, Math.min(state.layout.boardX + boardW - bagSize * 0.5, nearHoleBag.x + side * pullDist));
+          const targetY = nearHoleBag.y;
+          launchBagAtTarget(bag, targetX, targetY, 'high', 0.94, 1.0);
+        } else if (thrownCount === 0) {
+          launchBagAtTarget(bag, holeX, holeY, 'high', 0.93, 1.0);
+        } else {
+          launchBagAtTarget(bag, holeX, holeY, 'regular', 0.95, 1.0);
+        }
+      } else if (ai.id === 'hooker') {
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const spinVal = side * 0.85;
+        bag.x = Math.max(bag.size * 0.6, Math.min(state.layout.width - bag.size * 0.6, holeX + side * state.layout.boardW * 0.28));
+        launchBagAtTarget(bag, holeX, holeY, 'regular', 0.94, 1.0);
+        const flightTime = (2 * bag.vz) / CONFIG.GRAVITY;
+        bag.spin = spinVal;
+        // Compensate vx for the in-air lateral hook drift (0.5 * 145 * spin * flightTime)
+        bag.vx -= 0.5 * 145 * bag.spin * flightTime;
+        bag.vAngle = bag.spin * 26;
+      } else if (ai.id === 'bossx') {
+        bag.isGray = true;
+        bag.hasMagicPower = state.scores[1] >= 7;
+        const playerBags = state.bagsOnField.filter(b => b.player === 1 && !b.inHole && !b.inAir && isPointOnBoard(b.x, b.y));
+        const myBags = state.bagsOnField.filter(b => b.player === 2 && !b.inHole && !b.inAir && isPointOnBoard(b.x, b.y));
+        // Only trigger magnet when an opponent's bag is at least 30% over the hole
+        const playerOverHole = playerBags.find(b => {
+          const distOtherHole = Math.hypot(b.x - holeX, b.y - holeY);
+          const otherRadius = b.size * 0.5;
+          const overhangRatio = Math.max(0, Math.min(1, (holeR + otherRadius - distOtherHole) / b.size));
+          return overhangRatio >= 0.30;
+        });
+        const myOverHole = myBags.find(b => Math.hypot(b.x - holeX, b.y - holeY) < holeR + bagSize * 0.85);
+        const frontBlocker = myBags.some(b => Math.hypot(b.x - holeX, b.y - (holeY + holeR + bagSize * 0.5)) < bagSize);
+
+        // Find if player has a few bags touching each other
+        let touchingCluster = null;
+        for (let i = 0; i < playerBags.length; i++) {
+          const cluster = [playerBags[i]];
+          for (let j = i + 1; j < playerBags.length; j++) {
+            if (Math.hypot(playerBags[i].x - playerBags[j].x, playerBags[i].y - playerBags[j].y) < bagSize * 1.15) {
+              cluster.push(playerBags[j]);
+            }
+          }
+          if (cluster.length >= 2) { touchingCluster = cluster; break; }
+        }
+
+        if (thrownCount === 0 && !frontBlocker && Math.random() < 0.90) {
+          bag.aiType = Math.random() < 0.5 ? 'rocky' : 'blob';
+          if (bag.aiType === 'blob') bag.size = state.layout.bagSize * 1.10;
+          launchBagAtTarget(bag, holeX, holeY + holeR + bagSize * 0.50, 'high', 1.0, 1.0);
+        } else if (playerOverHole) {
+          // Pull opponent's overhanging bag away as far as possible with the magnet
+          bag.aiType = 'gravitron';
+          const side = playerOverHole.x >= holeX ? 1 : -1;
+          const pullR = bag.size * 1.45;
+          const tx = Math.max(state.layout.boardX + bag.size * 0.45, Math.min(state.layout.boardX + state.layout.boardW - bag.size * 0.45, playerOverHole.x + side * pullR));
+          launchBagAtTarget(bag, tx, playerOverHole.y, 'high', 1.0, 1.0);
+        } else if (touchingCluster) {
+          bag.aiType = 'hooker';
+          const cx = touchingCluster.reduce((s, b) => s + b.x, 0) / touchingCluster.length;
+          const cy = touchingCluster.reduce((s, b) => s + b.y, 0) / touchingCluster.length;
+          const side = cx >= holeX ? 1 : -1;
+          const spinVal = side * 0.9;
+          bag.x = Math.max(bag.size * 0.6, Math.min(state.layout.width - bag.size * 0.6, cx + side * state.layout.boardW * 0.24));
+          launchBagAtTarget(bag, cx, cy, 'regular', 1.0, 1.0);
+          const flightTime = (2 * bag.vz) / CONFIG.GRAVITY;
+          bag.spin = spinVal;
+          bag.vx -= 0.5 * 145 * bag.spin * flightTime;
+          bag.vAngle = bag.spin * 28;
+        } else if (myOverHole) {
+          bag.aiType = 'bouncer';
+          launchBagAtTarget(bag, myOverHole.x, myOverHole.y, 'high', 1.0, 1.0);
+        } else if (playerBags.length > 0 && (state.scores[1] > state.scores[2] || Math.random() < 0.52)) {
+          // Strategically target the player bag closest to the hole with Ice Man (or Slimey) inside safe board bounds
+          const useSlimmy = Math.random() < 0.45;
+          bag.aiType = useSlimmy ? 'slimmy' : 'iceman';
+          const target = playerBags.slice().sort((a, b) => Math.hypot(a.x - holeX, a.y - holeY) - Math.hypot(b.x - holeX, b.y - holeY))[0];
+          const clampedY = Math.min(state.layout.boardY + state.layout.boardH * 0.72, Math.max(state.layout.boardY + bag.size, target.y));
+          launchBagAtTarget(bag, target.x, clampedY, useSlimmy ? 'regular' : 'high', 1.0, useSlimmy ? 0.94 : 1.0);
+        } else if (!frontBlocker && (thrownCount === 0 || (state.scores[2] >= state.scores[1] && Math.random() < 0.55))) {
+          // Protect the lead or open with a heavy Rocky/Blob blocker
+          bag.aiType = Math.random() < 0.5 ? 'rocky' : 'blob';
+          if (bag.aiType === 'blob') bag.size = state.layout.bagSize * 1.10;
+          launchBagAtTarget(bag, holeX, holeY + holeR + bagSize * 0.50, 'high', 1.0, 1.0);
+        } else {
+          bag.aiType = 'bouncer';
+          launchBagAtTarget(bag, holeX, holeY, 'high', 1.0, 1.0);
+        }
       }
     }
 
@@ -2299,6 +2501,7 @@
       state.lastScorer = 1;
       state.bagsOnField = [];
       state.slimeTrails = [];
+      state.pulseWaves = [];
       state.particles = [];
       state.floatingTexts = [];
       state.flickPower = 0.60;
@@ -2505,6 +2708,7 @@
       state.bagsLeft = { 1: CONFIG.BAGS_PER_PLAYER, 2: CONFIG.BAGS_PER_PLAYER };
       state.bagsOnField = [];
       state.slimeTrails = [];
+      state.pulseWaves = [];
       state.currentPlayer = state.lastScorer || 1;
       if (state.mode === 'online') {
         state.online.activePlayerId = pickNextOnlinePlayerId(state.currentPlayer);
@@ -2788,24 +2992,79 @@
           <circle cx="18" cy="20" r="2.5" fill="#e9d5ff"/>
         </svg>`;
       }
+      if (id === 'gravitron') {
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <path d="M26 30 V16 H36 V30 M64 30 V16 H74 V30" fill="none" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/>
+          <rect x="23" y="12" width="16" height="6" rx="2" fill="#d1d5db" stroke="#111827" stroke-width="2"/>
+          <rect x="61" y="12" width="16" height="6" rx="2" fill="#d1d5db" stroke="#111827" stroke-width="2"/>
+          <rect x="20" y="28" width="60" height="54" rx="10" fill="#4b5563" stroke="#111827" stroke-width="5"/>
+          <rect x="28" y="40" width="44" height="18" rx="4" fill="#111827"/>
+          <circle cx="40" cy="49" r="5" fill="#ef4444"/>
+          <circle cx="60" cy="49" r="5" fill="#ef4444"/>
+          <rect x="34" y="64" width="32" height="10" rx="3" fill="#1f2937" stroke="#dc2626" stroke-width="2.5"/>
+          <line x1="42" y1="64" x2="42" y2="74" stroke="#9ca3af" stroke-width="2"/>
+          <line x1="50" y1="64" x2="50" y2="74" stroke="#9ca3af" stroke-width="2"/>
+          <line x1="58" y1="64" x2="58" y2="74" stroke="#9ca3af" stroke-width="2"/>
+        </svg>`;
+      }
+      if (id === 'hooker') {
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <path d="M22 44 Q18 18 50 18 Q82 18 78 44 L82 68 Q82 82 50 82 Q18 82 18 68 Z" fill="#fbcfe8" stroke="#831843" stroke-width="4.5"/>
+          <path d="M24 38 Q36 22 50 24 Q64 22 76 38 Q62 32 50 34 Q38 32 24 38 Z" fill="#ec4899" stroke="#831843" stroke-width="2.5"/>
+          <rect x="26" y="42" width="48" height="19" rx="9" fill="#1e1b4b"/>
+          <circle cx="39" cy="52" r="5.5" fill="#f472b6"/>
+          <circle cx="61" cy="52" r="5.5" fill="#f472b6"/>
+          <path d="M33 48 L29 42 M37 46 L36 40 M42 46 L43 40" stroke="#fdf2f8" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M58 46 L57 40 M63 46 L64 40 M67 48 L71 42" stroke="#fdf2f8" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M38 69 Q44 74 50 70 Q56 74 62 69 Q56 77 50 77 Q44 77 38 69 Z" fill="#e11d48" stroke="#881337" stroke-width="2"/>
+        </svg>`;
+      }
+      if (id === 'bossx') {
+        return `<svg class="mmx-portrait" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <line x1="12" y1="12" x2="88" y2="88" stroke="#dc2626" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
+          <line x1="88" y1="12" x2="12" y2="88" stroke="#dc2626" stroke-width="10" stroke-linecap="round" opacity="0.55"/>
+          <polygon points="10,92 22,38 50,58 78,38 90,92" fill="#111827" stroke="#991b1b" stroke-width="3.5"/>
+          <path d="M26 42 L26 24 Q50 10 74 24 L74 42 Q74 74 50 78 Q26 74 26 42 Z" fill="#d1d5db" stroke="#1f2937" stroke-width="4"/>
+          <path d="M26 30 Q38 14 50 26 Q62 14 74 30 L74 22 Q50 8 26 22 Z" fill="#111827"/>
+          <rect x="30" y="40" width="40" height="16" rx="4" fill="#111827"/>
+          <circle cx="40" cy="48" r="4.5" fill="#ef4444"/>
+          <circle cx="60" cy="48" r="4.5" fill="#ef4444"/>
+          <polygon points="40,62 44,71 48,62" fill="#f9fafb"/>
+          <polygon points="52,62 56,71 60,62" fill="#f9fafb"/>
+        </svg>`;
+      }
       return '';
     }
 
     function renderSelectGrid() {
-      const defeatedCount = AI_OPPONENTS.filter(ai => state.defeatedAIs[ai.id]).length;
-      selectProgressLabelEl.textContent = `Choose Your Opponent • ${defeatedCount}/${AI_OPPONENTS.length} Cleared`;
+      const regularAIs = AI_OPPONENTS.filter(ai => ai.id !== 'bossx');
+      const defeatedCount = regularAIs.filter(ai => state.defeatedAIs[ai.id]).length;
+      const allRegularDefeated = defeatedCount >= regularAIs.length;
+      selectProgressLabelEl.textContent = allRegularDefeated
+        ? `FINAL BOSS UNLOCKED — CHALLENGE X`
+        : `Choose Your Opponent • ${defeatedCount}/${regularAIs.length} Cleared`;
       mmxGridEl.innerHTML = '';
 
-      // 3x3 layout: 0=Rocky, 1=Bouncer, 2=Coming Soon, 3=Ice Man, 4=Center Logo, 5=The Blob, 6..8=Coming Soon
-      const slots = [0, 1, 4, 2, 'center', 3, 5, null, null];
+      // 3x3 layout: 8 opponents around the perimeter, center unlocks Boss X when all 8 are defeated
+      const slots = [0, 1, 4, 2, 'center', 3, 5, 6, 7];
       slots.forEach((slot) => {
         const cell = document.createElement('button');
         cell.type = 'button';
         cell.className = 'mmx-cell';
         if (slot === 'center') {
-          cell.classList.add('center-slot');
-          cell.disabled = true;
-          cell.innerHTML = `<div class="mmx-soon-text" style="color:#fde047;font-size:12px;">BAGS<br/>1P</div>`;
+          const bossIdx = AI_OPPONENTS.findIndex(ai => ai.id === 'bossx');
+          const boss = AI_OPPONENTS[bossIdx];
+          cell.innerHTML = `${getDroidSVG('bossx')}<div class="mmx-name" style="color:#f87171;">${boss.name}</div>`;
+          cell.style.borderColor = '#ef4444';
+          if (state.defeatedAIs['bossx']) {
+            cell.classList.add('defeated');
+            cell.disabled = true;
+          } else {
+            cell.addEventListener('click', () => {
+              selectOverlayEl.classList.remove('visible');
+              start1PGame(bossIdx);
+            });
+          }
         } else if (slot === null) {
           cell.classList.add('coming-soon');
           cell.disabled = true;
@@ -3058,6 +3317,8 @@
               }
             }
 
+
+
             a.lowInitialSlideBoost = false;
             b.lowInitialSlideBoost = false;
             const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
@@ -3103,7 +3364,7 @@
       const bagsToRemove = [];
 
       state.bagsOnField.forEach((bag) => {
-        if (bag.aiType === 'magic') {
+        if (bag.aiType === 'magic' || bag.hasMagicPower) {
           const targetA = (typeof bag.magicTargetAlpha === 'number') ? bag.magicTargetAlpha : 1.0;
           bag.magicAlpha += (targetA - bag.magicAlpha) * Math.min(1, dt * 3.8);
         }
@@ -3119,7 +3380,19 @@
           bag.angle += bag.vAngle * dt;
           bag.vx *= CONFIG.AIR_DRAG;
           bag.vy *= CONFIG.AIR_DRAG;
-          if (bag.aiType === 'magic' && bag.vz < 0) {
+          if (bag.aiType === 'hooker' && state.currentPlayer === bag.player) {
+            if (Math.abs(bag.spin || 0) < 0.25) {
+              bag.spin = (bag.x <= holeX ? 1 : -1) * 0.75;
+            }
+            bag.vAngle = (bag.spin || 0) * 20;
+            bag.vx += (bag.spin || 0) * 110 * dt;
+            const hdx = holeX - bag.x;
+            const hdy = holeY - bag.y;
+            const hdist = Math.hypot(hdx, hdy) || 1;
+            bag.vx += (hdx / hdist) * 55 * dt;
+            bag.vy += (hdy / hdist) * 55 * dt;
+          }
+          if ((bag.aiType === 'magic' || bag.hasMagicPower) && bag.vz < 0) {
             bag.magicTargetAlpha = 0.0;
           }
 
@@ -3129,9 +3402,13 @@
             bag.onBoard = isPointOnBoard(bag.x, bag.y);
             if (bag.onBoard) {
               const landSpeed = Math.hypot(bag.vx, bag.vy);
-              playWoodThud(Math.min(1, landSpeed / 500));
+              if (bag.aiType === 'rocky') playBoom();
+              else if (bag.aiType === 'bouncer') playBallBounce();
+              else if (bag.aiType === 'blob') playPlop();
+              else if (bag.aiType === 'slimmy') playSquish();
+              else playWoodThud(Math.min(1, landSpeed / 500));
               const distHoleLand = Math.hypot(bag.x - holeX, bag.y - holeY);
-              const overHoleLand = distHoleLand < holeR * 0.92;
+              const overHoleLand = distHoleLand < holeR * 0.58;
               if (bag.aiType === 'bouncer' && overHoleLand) {
                 bag.inHole = true;
                 bag.vx = 0; bag.vy = 0; bag.vAngle = 0;
@@ -3175,10 +3452,43 @@
                 bag.vy *= Math.min(0.98, meta.landKeep * iceSlideBoost * lowSlideMult);
                 if (bag.arch === 'low') bag.lowInitialSlideBoost = true;
                 // Slight landing hook: CW (+spin) pulls right (+vx), CCW (-spin) pulls left (-vx)
-                bag.vx += (bag.spin || 0) * Math.min(115, 45 + landSpeed * 0.14);
+                if (bag.aiType === 'hooker' && state.currentPlayer === bag.player) {
+                  const hdx = holeX - bag.x;
+                  const hdy = holeY - bag.y;
+                  const hdist = Math.hypot(hdx, hdy) || 1;
+                  bag.vx += (hdx / hdist) * 32;
+                  bag.vy += (hdy / hdist) * 32;
+                }
+                bag.vx += (bag.spin || 0) * Math.min(95, 35 + landSpeed * 0.12);
                 bag.vAngle *= Math.max(0.2, meta.landKeep * 0.7);
               }
               burstParticles(bag.x, bag.y, '#e7d2b5', 6);
+              if (bag.aiType === 'gravitron') {
+                const pullR = bag.size * 2.15;
+                state.pulseWaves.push({ x: bag.x, y: bag.y, r: bag.size * 0.35, maxR: pullR * 1.18, life: 1.0, color: bag.player === 1 ? '#60a5fa' : '#ef4444' });
+                playBagBump();
+                state.bagsOnField.forEach((other) => {
+                  if (other === bag || other.inAir || other.inHole) return;
+                  const dx = bag.x - other.x;
+                  const dy = bag.y - other.y;
+                  const dist = Math.hypot(dx, dy);
+                  if (dist > 2 && dist <= pullR) {
+                    const closeness = Math.max(0.25, 1 - (dist / pullR));
+                    const strength = Math.pow(closeness, 0.7);
+                    const minKeepDist = (bag.size + other.size) * 0.48;
+                    const maxPull = Math.max(0, dist - minKeepDist);
+                    const pullDist = Math.min(maxPull, dist * strength * 1.15);
+                    other.x += (dx / dist) * pullDist;
+                    other.y += (dy / dist) * pullDist;
+                    other.isStuck = false;
+                    other.stuckTo = null;
+                    other.scored = false;
+                    other.onBoard = isPointOnBoard(other.x, other.y);
+                    other.vx = (dx / dist) * strength * 240;
+                    other.vy = (dy / dist) * strength * 240;
+                  }
+                });
+              }
 
               // Landing on top of a bag hanging over the hole can pull both in
               let pulledBothIn = false;
@@ -3187,7 +3497,7 @@
                 if (other === bag || other.inAir || other.inHole) continue;
                 if (bag.aiType === 'bouncer' && other.player === bag.player) continue;
                 const distOther = Math.hypot(bag.x - other.x, bag.y - other.y);
-                const minThreshold = bag.aiType === 'bouncer' ? 0.20 : 0.30;
+                const minThreshold = bag.aiType === 'bouncer' ? 0.42 : 0.30;
                 if (distOther < (bag.size + other.size) * 0.58) {
                   // Calculate how much of `other` is overhanging the hole (0 to 1)
                   const distOtherHole = Math.hypot(other.x - holeX, other.y - holeY);
@@ -3196,7 +3506,7 @@
                   const overhangRatio = Math.max(0, Math.min(1, (holeR + otherRadius - distOtherHole) / (other.size)));
                   if (overhangRatio >= minThreshold) {
                     const pullChance = bag.aiType === 'bouncer'
-                      ? 0.92
+                      ? 0.45
                       : Math.min(0.95, (0.28 + ((overhangRatio - 0.30) / 0.70) * 0.67) * (other.y < holeY ? 1.0 : 0.35) * (bag.arch === 'high' ? 1.18 : 1.0));
                     if (Math.random() < pullChance) {
                       pulledBothIn = true;
@@ -3234,6 +3544,15 @@
                   }
                 }
               }
+            } else if (bag.player === 2 && state.mode === '1p' && AI_OPPONENTS[state.aiIndex]?.id === 'bossx') {
+              const { boardX, boardY, boardW, boardH } = state.layout;
+              const pad = bag.size * 0.52;
+              bag.x = Math.max(boardX + pad, Math.min(boardX + boardW - pad, bag.x));
+              bag.y = Math.max(boardY + pad, Math.min(boardY + boardH - pad, bag.y));
+              bag.vx *= -0.25;
+              bag.vy *= -0.25;
+              bag.onBoard = true;
+              playWoodThud(0.45);
             } else {
               playWoodThud(0.35);
               addFloatingText('OUT', bag.x, bag.y - 18, '#f87171');
@@ -3345,6 +3664,12 @@
         }
       }
 
+      for (let i = state.pulseWaves.length - 1; i >= 0; i--) {
+        const pw = state.pulseWaves[i];
+        pw.r += (pw.maxR - pw.r) * Math.min(1, dt * 8.5);
+        pw.life -= dt * 2.1;
+        if (pw.life <= 0) state.pulseWaves.splice(i, 1);
+      }
       for (let i = state.particles.length - 1; i >= 0; i--) {
         const p = state.particles[i];
         p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.94; p.vy *= 0.94; p.life -= dt * 1.9;
@@ -3425,6 +3750,50 @@
           const r = (i % 3 === 0) ? 2.5 : 1.4;
           ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
         }
+      } else if (aiId === 'gravitron') {
+        const g = ctx.createLinearGradient(0, 0, 0, height);
+        g.addColorStop(0, '#374151'); g.addColorStop(0.55, '#1f2937'); g.addColorStop(1, '#09090b');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = 'rgba(220,38,38,0.18)'; ctx.lineWidth = 3;
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath(); ctx.arc(width * 0.5, height * 0.30, 75 + i * 75, 0, Math.PI * 2); ctx.stroke();
+        }
+      } else if (aiId === 'bossx') {
+        const g = ctx.createLinearGradient(0, 0, 0, height);
+        g.addColorStop(0, '#05070d'); g.addColorStop(0.55, '#0f172a'); g.addColorStop(1, '#020409');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+        ctx.strokeStyle = 'rgba(148,163,184,0.12)'; ctx.lineWidth = 1.5;
+        for (let gx = 0; gx < width; gx += 36) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, height); ctx.stroke();
+        }
+        for (let gy = 0; gy < height; gy += 36) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(width, gy); ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(239,68,68,0.22)'; ctx.lineWidth = 2;
+        for (let i = 0; i < 5; i++) {
+          const y = (height * 0.14) + i * (height * 0.18);
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width * 0.22, y); ctx.lineTo(width * 0.28, y + 18); ctx.lineTo(width * 0.72, y + 18); ctx.lineTo(width * 0.78, y); ctx.lineTo(width, y); ctx.stroke();
+        }
+      } else if (aiId === 'hooker') {
+        const g = ctx.createLinearGradient(0, 0, width, height);
+        g.addColorStop(0, '#2a041d'); g.addColorStop(0.5, '#120314'); g.addColorStop(1, '#07010a');
+        ctx.fillStyle = g; ctx.fillRect(0, 0, width, height);
+        const beams = [
+          { x: width * 0.2, c: 'rgba(236,72,153,0.20)' },
+          { x: width * 0.5, c: 'rgba(244,114,182,0.16)' },
+          { x: width * 0.8, c: 'rgba(217,70,239,0.20)' }
+        ];
+        beams.forEach((b) => {
+          const rg = ctx.createRadialGradient(b.x, height * 0.12, 8, b.x, height * 0.45, height * 0.55);
+          rg.addColorStop(0, b.c); rg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = rg; ctx.fillRect(0, 0, width, height);
+        });
+        ctx.strokeStyle = 'rgba(0,0,0,0.55)'; ctx.lineWidth = 2;
+        const step = 18;
+        for (let d = -height; d < width + height; d += step) {
+          ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d + height, height); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(d, 0); ctx.lineTo(d - height, height); ctx.stroke();
+        }
       }
       ctx.restore();
     }
@@ -3438,7 +3807,10 @@
         iceman:  { frame: '#0c4a6e', c1: '#e0f2fe', c2: '#7dd3fc', c3: '#0284c7', border: '#ffffff', radius: 14 },
         blob:    { frame: '#052e16', c1: '#bbf7d0', c2: '#4ade80', c3: '#15803d', border: '#a3e635', radius: 30 },
         magic:   { frame: '#09090b', c1: '#581c87', c2: '#3b0764', c3: '#1e1b4b', border: '#e2e8f0', radius: 10 },
-        slimmy:  { frame: '#422006', c1: '#fef08a', c2: '#facc15', c3: '#ca8a04', border: '#713f12', radius: 22 }
+        slimmy:  { frame: '#422006', c1: '#fef08a', c2: '#facc15', c3: '#ca8a04', border: '#713f12', radius: 22 },
+        gravitron: { frame: '#09090b', c1: '#6b7280', c2: '#374151', c3: '#1f2937', border: '#dc2626', radius: 10 },
+        bossx: { frame: '#020409', c1: '#334155', c2: '#0f172a', c3: '#020617', border: '#ef4444', radius: 8 },
+        hooker: { frame: '#1a0414', c1: '#f472b6', c2: '#db2777', c3: '#4a044e', border: '#fbcfe8', radius: 16 }
       };
       const t = (aiId && themes[aiId]) ? themes[aiId] : null;
       const r = t ? t.radius : 10;
@@ -3468,6 +3840,52 @@
       ctx.beginPath(); ctx.arc(holeX, holeY, holeR, 0, Math.PI * 2); ctx.fillStyle = hg; ctx.fill(); ctx.restore();
     }
 
+    const hookerSpriteCache = {};
+    function getHookerBagSprite(player) {
+      const key = player === 1 ? 'p1' : 'p2';
+      if (hookerSpriteCache[key]) return hookerSpriteCache[key];
+      const s = 96;
+      const c = document.createElement('canvas');
+      c.width = s; c.height = s;
+      const g = c.getContext('2d');
+      const r = s * 0.24;
+      const grad = g.createLinearGradient(0, 0, s, s);
+      grad.addColorStop(0, '#fbcfe8');
+      grad.addColorStop(0.45, player === 1 ? '#ec4899' : '#db2777');
+      grad.addColorStop(1, '#500724');
+      g.save();
+      g.beginPath();
+      g.moveTo(r, 0); g.lineTo(s - r, 0); g.quadraticCurveTo(s, 0, s, r);
+      g.lineTo(s, s - r); g.quadraticCurveTo(s, s, s - r, s);
+      g.lineTo(r, s); g.quadraticCurveTo(0, s, 0, s - r);
+      g.lineTo(0, r); g.quadraticCurveTo(0, 0, r, 0);
+      g.closePath();
+      g.fillStyle = grad;
+      g.fill();
+      g.clip();
+      g.strokeStyle = 'rgba(9, 9, 11, 0.72)';
+      g.lineWidth = 2.2;
+      const step = 16;
+      for (let d = -s; d < s * 2; d += step) {
+        g.beginPath(); g.moveTo(d, 0); g.lineTo(d + s, s); g.stroke();
+        g.beginPath(); g.moveTo(d, 0); g.lineTo(d - s, s); g.stroke();
+      }
+      g.restore();
+      g.beginPath();
+      g.moveTo(r, 0); g.lineTo(s - r, 0); g.quadraticCurveTo(s, 0, s, r);
+      g.lineTo(s, s - r); g.quadraticCurveTo(s, s, s - r, s);
+      g.lineTo(r, s); g.quadraticCurveTo(0, s, 0, s - r);
+      g.lineTo(0, r); g.quadraticCurveTo(0, 0, r, 0);
+      g.closePath();
+      g.strokeStyle = '#fdf2f8';
+      g.lineWidth = 3.5;
+      g.stroke();
+      g.fillStyle = '#fef08a';
+      g.beginPath(); g.arc(s * 0.5, s * 0.5, s * 0.14, 0, Math.PI * 2); g.fill();
+      hookerSpriteCache[key] = c;
+      return c;
+    }
+
     function drawBeanBag(bag) {
       if (bag.inHole && bag.holeDropProgress >= 1) return;
       const palette = bag.player === 1 ? CONFIG.COLORS.p1 : CONFIG.COLORS.p2;
@@ -3477,7 +3895,7 @@
       const size = bag.size * aimScale * (1 + bag.z / meta.heightDiv + Math.max(0, tumbleHop)) * (bag.inHole ? 1 - bag.holeDropProgress * 0.72 : 1);
       const half = size / 2;
 
-      const magicVis = bag.aiType === 'magic' ? Math.max(0, Math.min(1, bag.magicAlpha)) : 1.0;
+      const magicVis = (bag.aiType === 'magic' || bag.hasMagicPower) ? Math.max(0, Math.min(1, bag.magicAlpha)) : 1.0;
       if (!bag.inHole) {
         ctx.save();
         ctx.globalAlpha = magicVis;
@@ -3495,21 +3913,23 @@
       ctx.translate(bag.x, bag.y - bag.z * 0.12);
       ctx.rotate(bag.angle);
       ctx.globalAlpha = magicVis * (bag.inHole ? (1 - bag.holeDropProgress) : 1);
+      if (bag.isGray) ctx.filter = 'grayscale(100%)';
+      const isP1 = bag.player === 1;
       if (bag.aiType === 'bouncer') {
         const grad = ctx.createRadialGradient(-half * 0.28, -half * 0.28, size * 0.06, 0, 0, half);
-        grad.addColorStop(0, '#fecaca'); grad.addColorStop(0.35, '#ef4444'); grad.addColorStop(1, '#7f1d1d');
+        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.35, palette.main); grad.addColorStop(1, palette.dark); }
+        else { grad.addColorStop(0, '#fecaca'); grad.addColorStop(0.35, '#ef4444'); grad.addColorStop(1, '#7f1d1d'); }
         ctx.fillStyle = grad;
         ctx.beginPath(); ctx.arc(0, 0, half, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2; ctx.stroke();
-        // Rubber ball gloss highlight
+        ctx.strokeStyle = isP1 ? palette.dark : '#450a0a'; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.52)';
         ctx.beginPath(); ctx.ellipse(-half * 0.3, -half * 0.32, size * 0.14, size * 0.08, -0.6, 0, Math.PI * 2); ctx.fill();
       } else if (bag.aiType === 'rocky') {
         const grad = ctx.createLinearGradient(-half, -half, half, half);
-        grad.addColorStop(0, '#d1d5db'); grad.addColorStop(0.45, '#6b7280'); grad.addColorStop(1, '#374151');
+        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.45, palette.main); grad.addColorStop(1, palette.dark); }
+        else { grad.addColorStop(0, '#d1d5db'); grad.addColorStop(0.45, '#6b7280'); grad.addColorStop(1, '#374151'); }
         ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.28); ctx.fill();
-        ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2.2; ctx.stroke();
-        // Stone speckles
+        ctx.strokeStyle = isP1 ? palette.dark : '#1f2937'; ctx.lineWidth = 2.2; ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.22)';
         ctx.beginPath(); ctx.arc(-half * 0.35, -half * 0.25, size * 0.08, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = 'rgba(17,24,39,0.28)';
@@ -3517,41 +3937,60 @@
         ctx.beginPath(); ctx.arc(-half * 0.1, half * 0.35, size * 0.06, 0, Math.PI * 2); ctx.fill();
       } else if (bag.aiType === 'iceman') {
         const grad = ctx.createLinearGradient(-half, -half, half, half);
-        grad.addColorStop(0, 'rgba(224,242,254,0.95)'); grad.addColorStop(0.4, 'rgba(56,189,248,0.85)'); grad.addColorStop(1, 'rgba(14,116,144,0.92)');
+        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.4, palette.main); grad.addColorStop(1, palette.dark); }
+        else { grad.addColorStop(0, 'rgba(224,242,254,0.95)'); grad.addColorStop(0.4, 'rgba(56,189,248,0.85)'); grad.addColorStop(1, 'rgba(14,116,144,0.92)'); }
         ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.14); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2; ctx.stroke();
-        // Glossy ice highlight
+        ctx.strokeStyle = isP1 ? palette.stitch : 'rgba(255,255,255,0.85)'; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.48)';
         ctx.beginPath(); ctx.moveTo(-half * 0.72, -half * 0.72); ctx.lineTo(-half * 0.1, -half * 0.72); ctx.lineTo(-half * 0.72, -half * 0.1); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.4;
         ctx.beginPath(); ctx.moveTo(-half * 0.2, half * 0.35); ctx.lineTo(half * 0.45, -half * 0.2); ctx.stroke();
       } else if (bag.aiType === 'blob') {
         const grad = ctx.createRadialGradient(-half * 0.2, -half * 0.2, size * 0.08, 0, 0, half * 1.1);
-        grad.addColorStop(0, '#bbf7d0'); grad.addColorStop(0.45, '#22c55e'); grad.addColorStop(1, '#14532d');
+        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.45, palette.main); grad.addColorStop(1, palette.dark); }
+        else { grad.addColorStop(0, '#bbf7d0'); grad.addColorStop(0.45, '#22c55e'); grad.addColorStop(1, '#14532d'); }
         ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.44); ctx.fill();
-        ctx.strokeStyle = '#052e16'; ctx.lineWidth = 2; ctx.stroke();
-        // Ooze bubbles
+        ctx.strokeStyle = isP1 ? palette.dark : '#052e16'; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = 'rgba(220,252,231,0.55)';
         ctx.beginPath(); ctx.arc(-half * 0.28, -half * 0.25, size * 0.11, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(half * 0.25, half * 0.18, size * 0.07, 0, Math.PI * 2); ctx.fill();
       } else if (bag.aiType === 'slimmy') {
         const grad = ctx.createRadialGradient(-half * 0.25, -half * 0.25, size * 0.08, 0, 0, half * 1.1);
-        grad.addColorStop(0, '#fef9c3'); grad.addColorStop(0.45, '#eab308'); grad.addColorStop(1, '#854d0e');
+        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.45, palette.main); grad.addColorStop(1, palette.dark); }
+        else { grad.addColorStop(0, '#fef9c3'); grad.addColorStop(0.45, '#eab308'); grad.addColorStop(1, '#854d0e'); }
         ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.34); ctx.fill();
-        ctx.strokeStyle = '#713f12'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.strokeStyle = isP1 ? palette.dark : '#713f12'; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = 'rgba(254,249,195,0.75)';
         ctx.beginPath(); ctx.arc(-half * 0.3, -half * 0.28, size * 0.11, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(half * 0.24, -half * 0.05, size * 0.08, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(-half * 0.05, half * 0.28, size * 0.09, 0, Math.PI * 2); ctx.fill();
       } else if (bag.aiType === 'magic') {
         const grad = ctx.createLinearGradient(-half, -half, half, half);
-        grad.addColorStop(0, '#e9d5ff'); grad.addColorStop(0.4, '#7e22ce'); grad.addColorStop(1, '#1e1b4b');
+        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.4, palette.main); grad.addColorStop(1, palette.dark); }
+        else { grad.addColorStop(0, '#e9d5ff'); grad.addColorStop(0.4, '#7e22ce'); grad.addColorStop(1, '#1e1b4b'); }
         ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.22); ctx.fill();
-        ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.strokeStyle = isP1 ? palette.stitch : '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
         ctx.fillStyle = '#f8fafc';
         ctx.beginPath(); ctx.arc(-half * 0.35, -half * 0.3, size * 0.06, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(half * 0.3, half * 0.25, size * 0.05, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(0, 0, size * 0.075, 0, Math.PI * 2); ctx.fill();
+      } else if (bag.aiType === 'gravitron') {
+        const grad = ctx.createLinearGradient(-half, -half, half, half);
+        if (isP1) { grad.addColorStop(0, palette.light); grad.addColorStop(0.45, palette.main); grad.addColorStop(1, palette.dark); }
+        else { grad.addColorStop(0, '#9ca3af'); grad.addColorStop(0.45, '#374151'); grad.addColorStop(1, '#111827'); }
+        ctx.fillStyle = grad; drawRoundedRect(-half, -half, size, size, size * 0.2); ctx.fill();
+        ctx.strokeStyle = isP1 ? palette.stitch : '#dc2626'; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -half * 0.08, size * 0.22, 0, Math.PI, false);
+        ctx.strokeStyle = isP1 ? palette.stitch : '#ef4444';
+        ctx.lineWidth = Math.max(2.5, size * 0.11);
+        ctx.stroke();
+        ctx.fillStyle = '#d1d5db';
+        ctx.fillRect(-size * 0.28, -size * 0.22, size * 0.13, size * 0.11);
+        ctx.fillRect(size * 0.15, -size * 0.22, size * 0.13, size * 0.11);
+      } else if (bag.aiType === 'hooker') {
+        const sprite = getHookerBagSprite(bag.player);
+        ctx.drawImage(sprite, -half, -half, size, size);
       } else {
         const grad = ctx.createLinearGradient(-half, -half, half, half);
         grad.addColorStop(0, palette.light); grad.addColorStop(0.28, palette.main); grad.addColorStop(1, palette.dark);
@@ -3603,6 +4042,18 @@
       state.bagsOnField.filter(b => !b.inAir).forEach(drawBeanBag);
       state.bagsOnField.filter(b => b.inAir).forEach(drawBeanBag);
       if (state.activeBag && state.phase === 'aiming') drawBeanBag(state.activeBag);
+      if (state.pulseWaves.length > 0) {
+        state.pulseWaves.forEach(pw => {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, pw.life);
+          ctx.strokeStyle = pw.color;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(pw.x, pw.y, pw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
       drawEffects();
     }
 
