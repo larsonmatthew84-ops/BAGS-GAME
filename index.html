@@ -739,7 +739,7 @@
           <div class="target-score-row">
             <button type="button" class="target-btn board-speed-btn" data-friction="0.82">Slow</button>
             <button type="button" class="target-btn board-speed-btn active" data-friction="0.87">Medium</button>
-            <button type="button" class="target-btn board-speed-btn" data-friction="0.94">Slick</button>
+            <button type="button" class="target-btn board-speed-btn" data-friction="0.89">Slick</button>
           </div>
         </div>
 
@@ -838,7 +838,7 @@
       HOLE_PULL_STRENGTH: 420,
       HOLE_DROP_RATIO: 0.56,
       HIGH_SLIDE_HOLE_SPEED: 260,
-      HOLE_TUMBLE_CHANCE: 0.25,
+      HOLE_TUMBLE_CHANCE: 0.20,
       LOW_ARCH_BACK_TUMBLE_CHANCE: 0.45,
       BAG_RESTITUTION: 0.55,
       STOP_SPEED_THRESHOLD: 12,
@@ -856,7 +856,7 @@
 
     const ARCH_MODES = ['low', 'regular', 'high'];
     const ARCH_META = {
-      low:     { label: 'Low Arch',  vzMult: 0.74, vzMin: 285, vzMax: 610,  vxMult: 0.72, vyMult: 0.88, landKeep: 0.80, frictionDrop: 0.00, pushMult: 1.24, heightDiv: 300, aimColor: 'rgba(251, 191, 36, 0.92)' },
+      low:     { label: 'Low Arch',  vzMult: 0.6138, vzMin: 238, vzMax: 489,  vxMult: 0.7128, vyMult: 0.8712, landKeep: 0.84, frictionDrop: 0.00, pushMult: 1.24, heightDiv: 320, aimColor: 'rgba(251, 191, 36, 0.92)' },
       regular: { label: 'Reg Arch',  vzMult: 1.14, vzMin: 485, vzMax: 880,  vxMult: 0.58, vyMult: 0.71, landKeep: 0.50, frictionDrop: 0.05, pushMult: 1.00, heightDiv: 235, aimColor: 'rgba(255, 255, 255, 0.90)' },
       high:    { label: 'High Arch', vzMult: 1.50, vzMin: 660, vzMax: 1080, vxMult: 0.45, vyMult: 0.54, landKeep: 0.24, frictionDrop: 0.14, pushMult: 0.68, heightDiv: 190, aimColor: 'rgba(56, 189, 248, 0.92)' }
     };
@@ -1412,7 +1412,7 @@
         arch: ai && ai.id === 'rocky' ? 'high' : state.throwArch,
         inAir: false, onBoard: false, inHole: false, holeDropProgress: 0, scored: false,
         holeTumbleChecked: false, isTumbling: false, tumbleTimer: 0,
-        isStuck: false, stuckTo: null, bounced: false
+        isStuck: false, stuckTo: null, bounced: false, lowInitialSlideBoost: false
       };
     }
 
@@ -1420,12 +1420,24 @@
       const meta = ARCH_META[arch];
       bag.arch = arch;
       // Scale AI accuracy by 1-Player difficulty: hard = 1.0, medium = 15% worse, easy = 30% worse
-      const diffMult = state.aiDifficulty === 'easy' ? 0.70 : (state.aiDifficulty === 'medium' ? 0.85 : 1.0);
+      const diffMult = state.aiDifficulty === 'easy' ? 0.55 : (state.aiDifficulty === 'medium' ? 0.70 : 0.85);
       const adjAccuracy = Math.max(0.10, accuracy * diffMult);
       // Add inaccuracy scatter based on adjusted accuracy (1.0 = exact)
       const spread = (1 - adjAccuracy) * state.layout.boardW * 0.62;
       const tx = targetX + (Math.random() * 2 - 1) * spread;
-      const ty = targetY + (Math.random() * 2 - 1) * spread;
+      let ty = targetY + (Math.random() * 2 - 1) * spread;
+
+      // Chance for AI to undershoot or overshoot the board (short or far, not wildly off)
+      const missChance = state.aiDifficulty === 'easy' ? 0.20 : (state.aiDifficulty === 'medium' ? 0.10 : 0.03);
+      if (Math.random() < missChance) {
+        const isShort = Math.random() < 0.5;
+        const { boardY, boardH } = state.layout;
+        if (isShort) {
+          ty = boardY + boardH + (0.04 + Math.random() * 0.10) * boardH;
+        } else {
+          ty = boardY - (0.04 + Math.random() * 0.10) * boardH;
+        }
+      }
 
       const dx = tx - bag.x;
       const dy = ty - bag.y;
@@ -1487,16 +1499,17 @@
           launchBagAtTarget(bag, holeX, holeY, arch, 0.98, 1.0);
         }
       } else if (ai.id === 'iceman') {
+        const { boardY, boardH } = state.layout;
         if (thrownCount === 0) {
           // First bag: left or right of the hole to block sides
           const side = Math.random() < 0.5 ? -1 : 1;
-          launchBagAtTarget(bag, holeX + side * (holeR + bagSize * 0.52), holeY, 'regular', 0.78, 1.0);
+          launchBagAtTarget(bag, holeX + side * (holeR + bagSize * 0.52), holeY + boardH * 0.08, 'regular', 0.80, 0.94);
         } else if (thrownCount === 1 || thrownCount === 2) {
-          // Following 2 bags: low angle fast accurate shots up the middle pushing other bags
-          launchBagAtTarget(bag, holeX, holeY, 'low', 0.72, 1.06);
+          // Following 2 bags: fast low-arch sliding throws that land lower on the board and slide up the middle
+          launchBagAtTarget(bag, holeX, boardY + boardH * 0.66, 'low', 0.78, 0.86);
         } else {
-          // 4th bag: accurate shot into the hole
-          launchBagAtTarget(bag, holeX, holeY, 'low', 0.65, 1.02);
+          // 4th bag: fast sliding shot toward the hole from the lower board
+          launchBagAtTarget(bag, holeX, boardY + boardH * 0.62, 'low', 0.76, 0.84);
         }
       } else if (ai.id === 'blob') {
         // Position the bag off-center so The Blob takes angled shots into the hole/blockers
@@ -1823,9 +1836,15 @@
         return;
       }
 
-      const elapsed = Math.max(0.05, Math.min(0.42, (performance.now() - state.drag.startTime) / 1000));
-      const rawSpeed = dist / elapsed;
-      const power = Math.min(CONFIG.MAX_FLICK_SPEED, rawSpeed * 0.85 + dist * 1.45) * state.flickPower;
+      const elapsed = Math.max(0.10, Math.min(0.42, (performance.now() - state.drag.startTime) / 1000));
+      const rawSpeed = Math.min(1400, dist / elapsed);
+      // Distance-weighted blend (75% swipe length, 25% velocity) for a wide, predictable mid-range
+      const blended = Math.min(CONFIG.MAX_FLICK_SPEED, dist * 3.1 + rawSpeed * 0.28);
+      const t = Math.max(0, Math.min(1, (blended - 60) / (CONFIG.MAX_FLICK_SPEED - 60)));
+      // Concave curve (0.72) stretches resolution around the middle of the board
+      const curvedT = Math.pow(t, 0.72);
+      const minUsablePower = CONFIG.MAX_FLICK_SPEED * 0.32;
+      const power = (minUsablePower + curvedT * (CONFIG.MAX_FLICK_SPEED - minUsablePower)) * state.flickPower;
       const nx = dx / dist;
       const ny = dy / dist;
 
@@ -1879,10 +1898,11 @@
       if (pos.y >= throwLineY - 24) {
         const bag = state.activeBag;
         const pad = bag.size * 0.55;
+        const aimSize = bag.size * 1.15;
         const distToBag = Math.hypot(pos.x - bag.x, pos.y - bag.y);
-        // Capture corner spin offset if grabbed near the bag; otherwise reposition bag to touch X
-        if (distToBag < bag.size * 1.1) {
-          state.drag.relSpin = Math.max(-1, Math.min(1, (bag.x - pos.x) / (bag.size * 0.5)));
+        // Larger side-grab zone so tapping just left/right of the bag still adds spin
+        if (distToBag < aimSize * 1.45) {
+          state.drag.relSpin = Math.max(-1, Math.min(1, (bag.x - pos.x) / (aimSize * 0.5)));
         } else {
           state.drag.relSpin = 0;
           bag.x = Math.max(pad, Math.min(state.layout.width - pad, pos.x));
@@ -2077,35 +2097,53 @@
               b.x += nx * overlap * 2; b.y += ny * overlap * 2;
             }
 
+            // Bouncer-to-bouncer: cannot stack, bounce off each other cleanly
+            if (a.aiType === 'bouncer' && b.aiType === 'bouncer') {
+              const sepSpeed = 288;
+              a.vx = -nx * sepSpeed; a.vy = -ny * sepSpeed;
+              b.vx =  nx * sepSpeed; b.vy =  ny * sepSpeed;
+              a.vAngle += (Math.random() < 0.5 ? -1 : 1) * 10;
+              b.vAngle += (Math.random() < 0.5 ? -1 : 1) * 10;
+              playBagBump();
+              continue;
+            }
             // Bouncer bags repel other bags in the opposite direction from the point of contact
             if ((a.aiType === 'bouncer' && b.aiType !== 'bouncer') || (b.aiType === 'bouncer' && a.aiType !== 'bouncer')) {
               const target = a.aiType === 'bouncer' ? b : a;
               const dir = a.aiType === 'bouncer' ? 1 : -1;
               if (target.aiType !== 'rocky' && target.aiType !== 'blob') {
-                const repelSpeed = 420;
+                const repelSpeed = 378;
                 target.vx = nx * dir * repelSpeed;
                 target.vy = ny * dir * repelSpeed;
                 target.vAngle += (Math.random() < 0.5 ? -1 : 1) * 14;
-                addFloatingText('BOING!', target.x, target.y - 20, '#fca5a5');
                 burstParticles(target.x, target.y, '#ef4444', 10);
                 playBagBump();
                 continue;
               }
             }
 
+            a.lowInitialSlideBoost = false;
+            b.lowInitialSlideBoost = false;
             const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
             if (rel < 0) {
               const aPush = ARCH_META[a.arch || 'regular'].pushMult * (a.aiType === 'iceman' ? 1.25 : 1.0);
               const bPush = ARCH_META[b.arch || 'regular'].pushMult * (b.aiType === 'iceman' ? 1.25 : 1.0);
               const pushMult = Math.max(aPush, bPush);
               const imp = -(1 + CONFIG.BAG_RESTITUTION) * rel * 0.5 * pushMult;
+              const aSpd = Math.hypot(a.vx, a.vy);
+              const bSpd = Math.hypot(b.vx, b.vy);
+              const prevBagScale = 0.97; // -3% impulse on stationary/previous-round bags
               if (!aImmovable) {
                 const aRecv = a.aiType === 'iceman' ? 0.90 : 1.0;
-                a.vx -= imp * nx * aRecv; a.vy -= imp * ny * aRecv;
+                const aIncoming = aSpd > bSpd;
+                const aCarry = aIncoming ? 0.85 : prevBagScale;
+                a.vx -= imp * nx * aRecv * aCarry; a.vy -= imp * ny * aRecv * aCarry;
               }
               if (!bImmovable) {
                 const bRecv = b.aiType === 'iceman' ? 0.90 : 1.0;
-                b.vx += imp * nx * bRecv; b.vy += imp * ny * bRecv;
+                const bIncoming = bSpd > aSpd;
+                const bCarry = bIncoming ? 0.85 : prevBagScale;
+                b.vx += imp * nx * bRecv * bCarry; b.vy += imp * ny * bRecv * bCarry;
               }
               if (Math.abs(rel) > 35) playBagBump();
             }
@@ -2149,7 +2187,31 @@
             if (bag.onBoard) {
               const landSpeed = Math.hypot(bag.vx, bag.vy);
               playWoodThud(Math.min(1, landSpeed / 500));
-              if (bag.aiType === 'bouncer' && !bag.bounced) {
+              const distHoleLand = Math.hypot(bag.x - holeX, bag.y - holeY);
+              const overHoleLand = distHoleLand < holeR * 0.92;
+              if (bag.aiType === 'bouncer' && overHoleLand) {
+                bag.inHole = true;
+                bag.vx = 0; bag.vy = 0; bag.vAngle = 0;
+                bag.x = holeX; bag.y = holeY;
+                bag.scored = true;
+                playHoleScore();
+                addFloatingText('+3!', holeX, holeY - 22, '#fde047');
+                burstParticles(holeX, holeY, '#facc15', 22);
+                for (let k = 0; k < state.bagsOnField.length; k++) {
+                  const other = state.bagsOnField[k];
+                  if (other === bag || other.inAir || other.inHole || other.player === bag.player) continue;
+                  const dOtherHole = Math.hypot(other.x - holeX, other.y - holeY);
+                  const otherR = other.size * 0.5;
+                  const overhangRatio = Math.max(0, Math.min(1, (holeR + otherR - dOtherHole) / other.size));
+                  if (overhangRatio >= 0.20 && Math.random() < 0.92) {
+                    other.inHole = true;
+                    other.vx = 0; other.vy = 0; other.vAngle = 0;
+                    other.x = holeX; other.y = holeY;
+                    other.scored = true;
+                    burstParticles(holeX, holeY, '#60a5fa', 20);
+                  }
+                }
+              } else if (bag.aiType === 'bouncer' && !bag.bounced) {
                 bag.bounced = true;
                 bag.inAir = true;
                 bag.z = 1;
@@ -2165,8 +2227,10 @@
                 bag.vAngle = 0;
               } else {
                 const iceSlideBoost = bag.aiType === 'iceman' ? 1.25 : 1.0;
-                bag.vx *= Math.min(0.98, meta.landKeep * iceSlideBoost);
-                bag.vy *= Math.min(0.98, meta.landKeep * iceSlideBoost);
+                const lowSlideMult = bag.arch === 'low' ? 1.1856 : 1.0;
+                bag.vx *= Math.min(0.98, meta.landKeep * iceSlideBoost * lowSlideMult);
+                bag.vy *= Math.min(0.98, meta.landKeep * iceSlideBoost * lowSlideMult);
+                if (bag.arch === 'low') bag.lowInitialSlideBoost = true;
                 // Slight landing hook: CW (+spin) pulls right (+vx), CCW (-spin) pulls left (-vx)
                 bag.vx += (bag.spin || 0) * Math.min(115, 45 + landSpeed * 0.14);
                 bag.vAngle *= Math.max(0.2, meta.landKeep * 0.7);
@@ -2178,21 +2242,19 @@
               for (let k = 0; k < state.bagsOnField.length; k++) {
                 const other = state.bagsOnField[k];
                 if (other === bag || other.inAir || other.inHole) continue;
+                if (bag.aiType === 'bouncer' && other.player === bag.player) continue;
                 const distOther = Math.hypot(bag.x - other.x, bag.y - other.y);
+                const minThreshold = bag.aiType === 'bouncer' ? 0.20 : 0.30;
                 if (distOther < (bag.size + other.size) * 0.58) {
                   // Calculate how much of `other` is overhanging the hole (0 to 1)
                   const distOtherHole = Math.hypot(other.x - holeX, other.y - holeY);
                   const otherRadius = other.size * 0.5;
                   // Overhang starts when bag edge crosses holeR; reaches 1.0 when center is at/inside holeR - otherRadius
                   const overhangRatio = Math.max(0, Math.min(1, (holeR + otherRadius - distOtherHole) / (other.size)));
-                  if (overhangRatio >= 0.30) {
-                    const normalizedOverhang = (overhangRatio - 0.30) / 0.70; // 0..1 above 30%
-                    // Much stronger effect when hanging from the top (other.y < holeY) than the bottom
-                    const isFromTop = other.y < holeY;
-                    const sideMult = isFromTop ? 1.0 : 0.35;
-                    const archPullBonus = bag.arch === 'high' ? 1.18 : 1.0;
-                    const baseChance = 0.28 + normalizedOverhang * 0.67;
-                    const pullChance = Math.min(0.95, baseChance * sideMult * archPullBonus);
+                  if (overhangRatio >= minThreshold) {
+                    const pullChance = bag.aiType === 'bouncer'
+                      ? 0.92
+                      : Math.min(0.95, (0.28 + ((overhangRatio - 0.30) / 0.70) * 0.67) * (other.y < holeY ? 1.0 : 0.35) * (bag.arch === 'high' ? 1.18 : 1.0));
                     if (Math.random() < pullChance) {
                       pulledBothIn = true;
                       [other, bag].forEach((b) => {
@@ -2203,7 +2265,7 @@
                       });
                       playHoleScore();
                       const isSameColor = other.player === bag.player;
-                      addFloatingText(isSameColor ? 'DOUBLE +6!' : 'WASH', holeX, holeY - 26, isSameColor ? '#fde047' : '#93c5fd');
+                      if (bag.aiType !== 'bouncer') addFloatingText(isSameColor ? 'DOUBLE +6!' : 'WASH', holeX, holeY - 26, isSameColor ? '#fde047' : '#93c5fd');
                       burstParticles(holeX, holeY, isSameColor ? '#facc15' : '#60a5fa', 30);
                       break;
                     }
@@ -2222,6 +2284,7 @@
                     if (Math.random() < CONFIG.LOW_ARCH_BACK_TUMBLE_CHANCE) {
                       bag.vy *= 0.96;
                       bag.vx += (bag.x - other.x) * 0.45;
+                      bag.lowInitialSlideBoost = false;
                       triggerBagTumble(bag, '');
                     }
                     break;
@@ -2252,7 +2315,8 @@
 
           const spinSlideBonus = Math.min(0.03, Math.abs(bag.spin || 0) * 0.025);
           const iceFrictionBonus = bag.aiType === 'iceman' ? 0.055 : 0;
-          const friction = Math.max(0.68, Math.min(0.98, state.boardFriction - meta.frictionDrop + spinSlideBonus + iceFrictionBonus));
+          const lowSlideFrictionBonus = bag.lowInitialSlideBoost ? 0.055 : 0;
+          const friction = Math.max(0.68, Math.min(0.98, state.boardFriction - meta.frictionDrop + spinSlideBonus + iceFrictionBonus + lowSlideFrictionBonus));
           const f = Math.pow(friction, dt * 60);
           bag.vx *= f; bag.vy *= f; bag.vAngle *= f;
 
@@ -2374,7 +2438,8 @@
       const palette = bag.player === 1 ? CONFIG.COLORS.p1 : CONFIG.COLORS.p2;
       const meta = ARCH_META[bag.arch || 'regular'];
       const tumbleHop = bag.isTumbling ? Math.sin(bag.tumbleTimer * Math.PI * 3.6) * 0.14 : 0;
-      const size = bag.size * (1 + bag.z / meta.heightDiv + Math.max(0, tumbleHop)) * (bag.inHole ? 1 - bag.holeDropProgress * 0.72 : 1);
+      const aimScale = (bag === state.activeBag && state.phase === 'aiming') ? 1.15 : 1.0;
+      const size = bag.size * aimScale * (1 + bag.z / meta.heightDiv + Math.max(0, tumbleHop)) * (bag.inHole ? 1 - bag.holeDropProgress * 0.72 : 1);
       const half = size / 2;
 
       if (!bag.inHole) {
@@ -2382,7 +2447,12 @@
         ctx.translate(bag.x + 4 + bag.z * 0.16, bag.y + 6 + bag.z * 0.24);
         ctx.rotate(bag.angle);
         ctx.fillStyle = `rgba(0,0,0,${Math.max(0.12, 0.34 - bag.z * 0.0011)})`;
-        drawRoundedRect(-half, -half, size, size, size * 0.22); ctx.fill(); ctx.restore();
+        if (bag.aiType === 'bouncer') {
+          ctx.beginPath(); ctx.arc(0, 0, half, 0, Math.PI * 2); ctx.fill();
+        } else {
+          drawRoundedRect(-half, -half, size, size, size * 0.22); ctx.fill();
+        }
+        ctx.restore();
       }
       ctx.save();
       ctx.translate(bag.x, bag.y - bag.z * 0.12);
